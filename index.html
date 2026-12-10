@@ -330,6 +330,8 @@ window.ACT={days(){const g=k=>{try{return JSON.parse(localStorage.getItem(k))||[
 <div class="card" id="career"></div>
 <h2>Record</h2>
 <div class="card"><ul class="pr" id="pr"></ul></div>
+<h2>La bilancia: stai crescendo?</h2>
+<div class="card" id="bil"></div>
 <h2>Quante proteine ti servono</h2>
 <div class="card" id="prot"></div>
 <h2>I tuoi dati</h2>
@@ -981,6 +983,21 @@ document.getElementById('v-schede').addEventListener('click',e=>{const b=e.targe
  if(b.dataset.ex)exSheet(b.dataset.ex)});
 
 /* ================= PROGRESSI ================= */
+/* peso una volta a settimana: per la massa si punta a +0,25–0,5% del peso a settimana (Iraki et al. 2019) */
+function renderBil(){const P=St.get('pesi',[]),el=document.getElementById('bil');if(!el)return;
+ let msg='';if(P.length>=2){const a=P.slice(0,Math.min(2,P.length-1)),b=P.slice(-2),avg=x=>x.reduce((s,p)=>s+p.kg,0)/x.length,dd=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
+  const wks=(dd(P.at(-1).d)-dd(P[0].d))/6048e5;
+  if(wks>=1.5){const r=(avg(b)-avg(a))/avg(a)*100/wks,kgw=avg(b)*r/100;
+   msg=r<0.15?`<div class="kbA">📉 <b>Non stai crescendo</b> (${r.toFixed(2)}% a settimana). Senza un po’ di peso in più i muscoli non crescono: aggiungi circa <b>200–300 kcal al giorno</b>, per esempio il frullato massa a merenda.</div>`
+   :r<=0.55?`<div class="kbA" style="background:#e3f2e9;border-color:#9fcdb4">✅ <b>Ritmo giusto</b>: +${kgw.toFixed(2)} kg a settimana (${r.toFixed(2)}%). Continua così.</div>`
+   :`<div class="kbA">⚠️ <b>Troppo veloce</b>: +${kgw.toFixed(2)} kg a settimana (${r.toFixed(2)}%). Oltre lo 0,5% cresce soprattutto il grasso: togli circa 200 kcal al giorno.</div>`}
+  else msg='<p class="sub" style="margin:6px 0 0">Ancora poche settimane: il giudizio arriva dopo almeno 2 settimane di pesate.</p>'}
+ const v=P.slice(-10),lo=Math.min(...v.map(p=>p.kg)),hi=Math.max(...v.map(p=>p.kg)),r=hi-lo||1;
+ el.innerHTML=`<p class="sub" style="margin:0 0 8px">Pesati <b>una volta a settimana</b>, lo stesso giorno, la mattina appena sveglio, dopo il bagno. Per mettere muscolo senza troppo grasso l’obiettivo è <b>+0,25–0,5% del peso a settimana</b> (con 70 kg: 0,2–0,35 kg).</p>
+ <div class="protI"><label for="bkg" style="font-weight:800">Peso di oggi</label><input id="bkg" inputmode="decimal" placeholder="kg"><button class="ghost" id="bsv" style="width:auto;margin:0;padding:8px 14px">Salva</button></div>
+ ${v.length>=2?`<svg viewBox="0 0 240 60" style="width:100%;height:60px;margin-top:8px" aria-label="Andamento del peso"><polyline fill="none" stroke="#f2543f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${v.map((p,i)=>`${8+i*(224/Math.max(1,v.length-1))},${52-(p.kg-lo)/r*44}`).join(' ')}"/></svg><p class="sub" style="margin:0">${v.map(p=>p.kg).join(' → ')} kg</p>`:v.length?`<p class="sub" style="margin:8px 0 0">Prima pesata: ${v[0].kg} kg. La prossima tra una settimana.</p>`:''}${msg}`;
+ document.getElementById('bsv').onclick=()=>{const w=parseFloat(document.getElementById('bkg').value.replace(',','.'));if(!(w>35&&w<200)){toast('Scrivi il peso in kg');return}
+  const L=St.get('pesi',[]).filter(p=>p.d!==today());L.push({d:today(),kg:w});L.sort((a,b)=>a.d<b.d?-1:1);St.set('pesi',L);St.set('peso',w);toast('Peso salvato');renderProg()}}
 function renderProg(){
  const reps=log.reduce((a,l)=>a+Object.entries(l.ex).filter(([id])=>EX[id]&&EX[id].unit!=='s').reduce((b,[,arr])=>b+[].concat(arr).reduce((c,v)=>c+(v||0),0),0),0);
  document.getElementById('stat').innerHTML=`<div><b>${inWeek(log)}<small style="font-size:16px;color:var(--mut)">/3</small></b><span>allenamenti in settimana</span></div><div><b>${inWeek(ylog)}</b><span>yoga in settimana</span></div><div><b>${reps}</b><span>ripetizioni totali</span></div>`;
@@ -1005,8 +1022,9 @@ function renderProg(){
  /* proteine dal peso */
  const pk=St.get('peso',null);const pg=w=>`<div class="protR">${Math.round(w*1.6)}–${Math.round(w*2)} g al giorno</div><p class="sub" style="margin:4px 0 0">Circa 1,6–2 g per ogni kg di peso, divisi nei 4–5 pasti. Esempi: 3 uova ≈ 18 g · 100 g di petto di pollo ≈ 23 g · una scatoletta di tonno da 80 g sgocciolato ≈ 20 g · 170 g di yogurt greco ≈ 17 g · un misurino di proteine ≈ 20–25 g.</p>`;
  document.getElementById('prot').innerHTML=`<div class="protI"><label for="pkg" style="font-weight:800">Quanto pesi?</label><input id="pkg" inputmode="decimal" placeholder="kg" value="${pk||''}"><span class="sub" style="margin:0">kg</span></div><div id="protO">${pk?pg(pk):'<p class="sub">Scrivi il tuo peso e ti dico quante proteine mangiare al giorno.</p>'}</div>`;
+ renderBil();
  document.getElementById('pkg').oninput=e=>{const w=parseFloat(e.target.value.replace(',','.'));if(w>35&&w<200){St.set('peso',w);document.getElementById('protO').innerHTML=pg(w)}};
- const fins={finA:SCH.A.fin,finB2:SCH.B.fin};
+ const fins={finA:SCH.A.fin,finB2:{n:'Sfida: swing in 2 minuti'},finB3:SCH.B.fin};
  const ids=[...new Set(log.flatMap(l=>Object.keys(l.ex)))].filter(id=>EX[id]||fins[id]);
  document.getElementById('pr').innerHTML=ids.length?ids.map(id=>`<li><span>${EX[id]?EX[id].n:fins[id].n.replace('Sfida: ','')}</span><b>${best(id,fins[id]&&fins[id].low)}${(EX[id]&&EX[id].unit==='s')?' s':''}</b></li>`).join(''):'<li class="sub">I record compariranno dopo il primo allenamento.</li>';
  const all=[...log.map(l=>({d:l.date,t:'💪 '+SCH[l.s].n,r:Object.entries(l.ex).filter(([id])=>EX[id]).map(([id,a])=>`${EX[id].n} ${[].concat(a).join('/')}`).join(' · ')})),...ylog.map(l=>({d:l.date,t:'🧘 '+(YS.find(s=>s.id===l.id)||{n:'Yoga'}).n,r:Math.round(l.t/60)+' minuti'}))].sort((a,b)=>a.d<b.d?1:-1);

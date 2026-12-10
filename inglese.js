@@ -107,6 +107,9 @@ const gg=n=>n===1?'1 giorno':n+' giorni';
 const mark=()=>{if(!days.includes(today())){days.push(today());S.set('days',days)}};
 const gain=n=>{xp+=n;S.set('xp',xp);const t=today();dayLog={d:t,n:(dayLog.d===t?dayLog.n:0)+n};S.set('day',dayLog)};
 let tdone=S.get('tdone',{});const markT=k=>{if(tdone.d!==today())tdone={d:today()};tdone[k]=1;S.set('tdone',tdone)};const isT=k=>tdone.d===today()&&tdone[k];
+let mins=S.get('min',{}),course=S.get('course',0);const addMin=ms=>{const m=Math.min(40,ms/6e4);if(m<.3)return;const t=today();mins[t]=Math.round(((mins[t]||0)+m)*10)/10;S.set('min',mins)};
+const weekMin=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));const m0=dk(d);return Object.entries(mins).filter(([k])=>k>=m0).reduce((a,[,v])=>a+v,0)};
+const totH=()=>Object.values(mins).reduce((a,v)=>a+v,0)/60+course;
 const todayXP=()=>dayLog.d===today()?dayLog.n:0,GOAL=120;
 const grade=(c,ok,self)=>{if(self&&ok&&!box[c.id]){box[c.id]={b:5,d:addD(120)};S.set('box',box);return}const b=box[c.id]||{b:0};b.b=ok?Math.min(5,b.b+1):0;b.d=addD(ok?GAP[b.b]:0);box[c.id]=b;S.set('box',box)};
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
@@ -133,6 +136,14 @@ function render(){const C=CARDS(),d=C.filter(due).length,nw=Math.min(10,C.filter
  <button class="en-go" id="enReel"><div>Scorri le carte<small>${d?d+' da ripassare · ':''}${nw} nuove · ${C.filter(c=>!c.b2).length} dal quaderno + ${B2C().length} parole B2</small></div><div class="en-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1a1a2e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><i>${Math.round(pct*100)}%</i></div></button>
  <div class="en-plan"><h3>${isT('cards')&&isT('game')&&isT('exam')?'Giornata completa 🔥':'Il piano di oggi · 20 minuti'}</h3><ul><li class="${isT('cards')?'ok':''}" data-g="cards" style="cursor:pointer"><i>${isT('cards')?'✓':'1'}</i><span>Le carte: ripasso + parole nuove (5 min) ›</span></li><li class="${isT('game')?'ok':''}" data-g="${errDue().length?'errs':'sprint'}" style="cursor:pointer"><i>${isT('game')?'✓':'2'}</i><span>${errDue().length?'I tuoi errori da rifare: '+errDue().length:'Sprint 60 secondi'} (3 min) ›</span></li><li class="${isT('exam')?'ok':''}" data-g="${todayPart()[0]}" style="cursor:pointer"><i>${isT('exam')?'✓':'3'}</i><span>Oggi tocca a: <b>${todayPart()[1]}</b> (10 min) ›</span></li></ul></div>
  <div class="en-exam"><div style="flex:1"><b style="font-size:16px;color:var(--ink)">${days2!=null&&days2>=0?'Mancano':'Quando fai l’esame?'}</b>${days2!=null&&days2>=0?`<div><b>${days2}</b> giorni al B2</div>`:'<div class="sub" style="margin:0">Metti la data: conto i giorni</div>'}</div><input type="date" id="enDate" value="${esc(exam)}" aria-label="Data dell’esame"></div>
+${(()=>{const h=totH(),need=180,left=Math.max(0,need-h),wk=days2!=null&&days2>0?days2/7:null,per=wk?left/wk:null,wm=weekMin();
+  return `<div class="en-plan" style="margin-top:12px"><h3>Il tuo percorso verso il B2</h3>
+  <p style="margin:4px 0">Questa settimana: <b>${(wm/60).toFixed(1)} ore</b> nell’app${per!=null?` · per arrivare pronto ne servono circa <b>${per.toFixed(1)} a settimana</b>`:''}.</p>
+  <p style="margin:4px 0">Totale: <b>${h.toFixed(1)} ore</b> (app${course?' + '+course+' di corso':''}). Da B1 a B2 Cambridge stima <b>150–200 ore</b> di studio guidato: qui ne conto 180.</p>
+  <div style="height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:${Math.min(100,h/need*100)}%;background:#21b36b"></i></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="en-row" id="enC1" style="width:auto;padding:6px 12px">+1 ora di corso</button>${course?'<button class="en-row" id="enC0" style="width:auto;padding:6px 12px">−1</button>':''}</div>
+  ${exam?'':`<p class="sub" style="margin:10px 0 4px">Date 2027 del B2 First su carta (calendario Cambridge; il centro conferma giorno dello Speaking e prezzo):</p><div style="display:flex;gap:6px;flex-wrap:wrap">${['2027-05-15','2027-05-29','2027-06-08','2027-06-19','2027-07-29','2027-10-09','2027-11-06','2027-12-11'].map(d=>`<button class="en-row" data-xd="${d}" style="width:auto;padding:6px 10px">${new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</button>`).join('')}</div>`}
+  <p class="sub" style="margin:8px 0 0">Iscrizione: cerca il centro a Cagliari su <a href="https://www.cambridgeenglish.org/find-a-centre/" target="_blank" rel="noopener">cambridgeenglish.org</a> e chiedi date e prezzo. Fai una simulazione d’esame ogni 2–3 settimane: il punteggio ti dice se sei in linea.</p></div>`})()}
  <div class="en-sec">GIOCA · 3 MINUTI</div>
  <div class="en-grid">
  <button class="en-t" data-g="sprint" style="--bg2:linear-gradient(150deg,#e8322a,#ff7a45)"><span class="em">⚡</span><b>Sprint 60 secondi</b><small>Più ne indovini di fila, più punti</small></button>
@@ -172,6 +183,8 @@ function render(){const C=CARDS(),d=C.filter(due).length,nw=Math.min(10,C.filter
  </div>`;
  root.querySelector('#enReel').onclick=()=>reel();
  root.querySelector('#enDate').onchange=e=>{exam=e.target.value;S.set('exam',exam);render()};
+ root.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{exam=b.dataset.xd;S.set('exam',exam);render()});
+ const c1=root.querySelector('#enC1');if(c1)c1.onclick=()=>{course++;S.set('course',course);mark();render()};const c0=root.querySelector('#enC0');if(c0)c0.onclick=()=>{course=Math.max(0,course-1);S.set('course',course);render()};
  root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{bump(b.dataset.g);G[b.dataset.g]()})}
 
 /* ---------- reel delle carte ---------- */
@@ -188,7 +201,7 @@ function reel(list,title){const L=list||deck();if(!L.length){toastE('Per oggi ha
  `<section class="en-card en-end" style="--g:linear-gradient(160deg,#ffd23f,#ff8a00);--b:#fff"><div class="bg"></div><div class="en-in en-done" style="color:#1a1a2e"><div style="font-size:72px">🏆</div><h2 style="color:#1a1a2e">Fatto!</h2><p id="enRes" style="font-size:20px;font-weight:800"></p><button class="en-btn" style="background:#1a1a2e;box-shadow:none" data-a="close">Torna all’inglese</button></div></section>`;
  document.body.appendChild(el);document.body.style.overflow='hidden';
  const pb=el.querySelector('.en-pb i'),cb=el.querySelector('.en-combo');
- const close=()=>{el.remove();document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}render()};
+ const t0r=Date.now();const close=()=>{addMin(Date.now()-t0r);el.remove();document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}render()};
  const finish=()=>{mark();gain(score);markT(title==='Writing kit'||title==='Speaking kit'?'game':'cards');el.querySelector('#enRes').textContent=`+${score} punti · ${known()} parole sicure · 🔥 ${gg(streak())}`;burst();vib([30,40,30])};
  el.querySelector('.en-top button').onclick=close;
  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),card=e.target.closest('.en-card');
@@ -205,8 +218,8 @@ function reel(list,title){const L=list||deck();if(!L.length){toastE('Per oggi ha
 /* ---------- giochi ---------- */
 function shell(title,body){const el=document.createElement('div');el._t=title;el.className='en-g';el.setAttribute('role','dialog');
  el.innerHTML=`<div class="en-gh"><button class="x" aria-label="Chiudi">✕</button><div class="en-pb"><i style="width:0"></i></div><span class="en-timer"></span></div><div class="en-gb"></div>`;
- document.body.appendChild(el);document.body.style.overflow='hidden';const o={el,title,b:el.querySelector('.en-gb'),pb:el.querySelector('.en-pb i'),tm:el.querySelector('.en-timer'),
-  close(){clearInterval(o.iv);el.remove();document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}render()}};
+ document.body.appendChild(el);document.body.style.overflow='hidden';const o={t0:Date.now(),el,title,b:el.querySelector('.en-gb'),pb:el.querySelector('.en-pb i'),tm:el.querySelector('.en-timer'),
+  close(){clearInterval(o.iv);addMin(Date.now()-o.t0);el.remove();document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}render()}};
  el.querySelector('.x').onclick=()=>o.close();return o}
 function endG(o,pts,msg){mark();gain(pts);markT(/^Part/.test(o.title||'')?'exam':'game');burst();vib([30,40,30]);o.pb.style.width='100%';o.tm.textContent='';
  o.b.innerHTML=`<div class="en-big">🏆</div><h2 class="en-q" style="text-align:center">${esc(msg)}</h2><p style="text-align:center;font-weight:800;font-size:18px">+${pts} punti · 🔥 ${gg(streak())} di fila</p><button class="en-btn">Torna all’inglese</button>`;o.b.querySelector('.en-btn').onclick=()=>o.close()}
@@ -326,7 +339,9 @@ function writeTask(o,i){const w=X.W[i],dr=S.get('wr',{});o.b.onclick=null;
  const ta=o.b.querySelector('textarea'),wc=o.b.querySelector('.en-wc');const up=()=>{const n=wcount(ta.value);wc.textContent=n+' parole'+(n<140?' · ne servono almeno 140':n>190?' · sei oltre 190: taglia':' · lunghezza giusta');wc.className='en-wc '+(n>=140&&n<=190?'ok':'no');const d=S.get('wr',{});d[i]=ta.value;S.set('wr',d)};ta.oninput=up;up();
  o.b.querySelector('#enBk').onclick=()=>{o.close();writing()};
  o.b.querySelector('#enFix').onclick=async function(){const t=ta.value.trim();if(wcount(t)<60){toastE('Scrivi almeno 60 parole prima della correzione');return}this.disabled=true;this.textContent='Claude sta correggendo…';
-  SMP=SMP||await useCap('sample');if(!SMP){this.disabled=false;this.textContent='Correggi con Claude';o.b.querySelector('#enFb').innerHTML=`<div class="en-fbk">La correzione con Claude qui non è disponibile. Apri l’app da claude.ai o dall’app Claude, con il tuo account.</div>`;return}
+  SMP=SMP||await useCap('sample');if(!SMP){this.disabled=false;this.textContent='Correggi con Claude';const pr=`Sei un esaminatore Cambridge B2 First. Correggi questo ${w.k} scritto da uno studente italiano che punta al B2.\nCOMPITO: ${w.d} ${w.q} ${w.n.length?'Note: '+w.n.join('; '):''}\nTESTO:\n${t}\n\nDammi: un voto da 0 a 5 per Content, Communicative Achievement, Organisation e Language (scala ufficiale B2 First), il totale su 20, gli errori uno per uno con la correzione e il perché in italiano semplice, e alla fine una versione migliorata.`;
+  o.b.querySelector('#enFb').innerHTML=`<div class="en-fbk">Qui la correzione automatica non c’è (funziona solo dentro l’app su Claude). Fai così: tocca <b>Copia per Claude</b>, apri l’app Claude e incolla nella chat: ti corregge con i criteri Cambridge.<button class="en-btn" id="enCp" style="margin-top:10px">📋 Copia per Claude</button><textarea class="en-ta" style="display:none;min-height:120px"></textarea></div>`;
+  const cp=o.b.querySelector('#enCp'),tx=o.b.querySelector('#enFb textarea');cp.onclick=async()=>{let ok=false;try{await Promise.race([navigator.clipboard.writeText(pr),new Promise((_,r)=>setTimeout(r,1500))]);ok=true}catch(e){}if(!ok){tx.style.display='block';tx.value=pr;tx.select();try{ok=document.execCommand('copy')}catch(e){}}cp.textContent=ok?'✅ Copiato: incollalo nella chat di Claude':'Seleziona il testo qui sotto e copialo'};return}
   const prompt=`You are an experienced Cambridge B2 First examiner. Assess this ${w.k} written by an Italian learner aiming at B2.\nTASK: ${w.d} ${w.q} ${w.n.length?'Notes: '+w.n.join('; '):''}\nTEXT:\n<<<\n${t}\n>>>\nUse the official B2 First writing assessment scale: Content, Communicative Achievement, Organisation, Language, each from 0 to 5. Be honest and specific, like a real examiner. Explanations must be in simple Italian.\nReply ONLY with JSON: {"scores":{"content":0,"communicative":0,"organisation":0,"language":0},"summary_it":"2-3 short sentences in Italian","strengths_it":["..."],"errors":[{"wrong":"exact words from the text","right":"corrected words","why_it":"short reason in Italian"}],"better":"an improved version of the whole text, same ideas, natural B2+ English, 140-190 words"}. Max 8 errors, the most important first.`;
   try{const r=await SMP.json(prompt,{modelTier:'default'});const sc=r.scores||{},tot=['content','communicative','organisation','language'].reduce((a,k)=>a+(+sc[k]||0),0);
    o.b.querySelector('#enFb').innerHTML=`<div class="en-fbk"><b style="font-size:20px">${tot}/20</b> <span class="sub">(${tot>=12?'livello B2':'sotto il B2: si può migliorare'})</span><div class="sc">${[['content','Contenuto'],['communicative','Efficacia'],['organisation','Organizzazione'],['language','Lingua']].map(([k,l])=>`<div><b>${+sc[k]||0}</b>${l}</div>`).join('')}</div><p>${esc(r.summary_it||'')}</p>${(r.strengths_it||[]).length?`<p><b>Cosa va bene:</b> ${(r.strengths_it||[]).map(esc).join(' · ')}</p>`:''}${errHTML(r.errors)}<details style="margin-top:10px"><summary><b>La versione migliorata</b></summary><p style="white-space:pre-line">${esc(r.better||'')}</p></details></div>`;
