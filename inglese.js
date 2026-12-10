@@ -97,7 +97,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const GAP=[0,1,3,7,16,35];
 let box=S.get('box',{}),xp=S.get('xp',0),days=S.get('days',[]),mine=S.get('mine',[]),exam=S.get('exam',''),dayLog=S.get('day',{});
-const CARDS=()=>[...E.V.map(v=>({id:'v'+v[0],n:v[0],en:v[1],it:v[2],ex:v[3],nt:v[4],star:!!v[5],fix:!!v[6]})),...mine.map((m,i)=>({id:'m'+m.k,n:'+'+(i+1),en:m.en,it:m.it,ex:m.ex||'',nt:'',star:false,fix:false}))];
+const CARDS=()=>[...E.V.map(v=>({id:'v'+v[0],n:v[0],en:v[1],it:v[2],ex:v[3],nt:v[4],star:!!v[5],fix:!!v[6]})),...mine.map((m,i)=>({id:'m'+m.k,n:'+'+(i+1),en:m.en,it:m.it,ex:m.ex||'',nt:'',star:false,fix:false})),...B2C()];
+let _b2=null;const B2C=()=>{if(_b2)return _b2;const nb=new Set(E.V.map(v=>String(v[1]).toLowerCase().trim()));_b2=((window.ENGB||{}).V||[]).filter(v=>!nb.has(String(v[1]).toLowerCase().trim())).map(v=>({id:'b'+v[0],n:'B2',en:v[1],it:v[2],ex:v[3],nt:v[4],star:false,fix:false,b2:v[5]}));return _b2};
 const KITC=k=>((E.KIT||{})[k]||[]).map((x,i)=>({id:k+i,n:(k==='w'?'W':'S')+(i+1),en:x[0],it:x[1],ex:x[2],nt:x[3]||'',star:false,fix:false,kit:k}));
 const due=c=>{const b=box[c.id];return b&&b.d<=today()};const isNew=c=>!box[c.id];
 const known=()=>Object.values(box).filter(b=>b.b>=3).length;
@@ -107,7 +108,7 @@ const mark=()=>{if(!days.includes(today())){days.push(today());S.set('days',days
 const gain=n=>{xp+=n;S.set('xp',xp);const t=today();dayLog={d:t,n:(dayLog.d===t?dayLog.n:0)+n};S.set('day',dayLog)};
 let tdone=S.get('tdone',{});const markT=k=>{if(tdone.d!==today())tdone={d:today()};tdone[k]=1;S.set('tdone',tdone)};const isT=k=>tdone.d===today()&&tdone[k];
 const todayXP=()=>dayLog.d===today()?dayLog.n:0,GOAL=120;
-const grade=(c,ok)=>{const b=box[c.id]||{b:0};b.b=ok?Math.min(5,b.b+1):0;b.d=addD(ok?GAP[b.b]:0);box[c.id]=b;S.set('box',box)};
+const grade=(c,ok,self)=>{if(self&&ok&&!box[c.id]){box[c.id]={b:5,d:addD(120)};S.set('box',box);return}const b=box[c.id]||{b:0};b.b=ok?Math.min(5,b.b+1):0;b.d=addD(ok?GAP[b.b]:0);box[c.id]=b;S.set('box',box)};
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 let VO=null;const pickV=()=>{try{const v=speechSynthesis.getVoices();VO=v.find(x=>/en-GB/i.test(x.lang)&&/daniel|serena|kate|google uk|arthur|martha/i.test(x.name))||v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
 try{pickV();speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}
@@ -129,8 +130,8 @@ function render(){const C=CARDS(),d=C.filter(due).length,nw=Math.min(10,C.filter
  <rect x="0" y="130" width="70" height="20" rx="4" fill="#e8322a"/><circle cx="14" cy="150" r="6" fill="#0d1240"/><circle cx="56" cy="150" r="6" fill="#0d1240"/><rect x="6" y="134" width="12" height="7" fill="#cfe3ff"/><rect x="22" y="134" width="12" height="7" fill="#cfe3ff"/><rect x="38" y="134" width="12" height="7" fill="#cfe3ff"/></svg>
  <span class="k">🎯 Verso il Cambridge B2 First</span><h1>Inglese</h1>
  <div class="en-chips"><span><b>🔥 ${window.ACT?ACT.streak():streak()}</b>giorni di fila</span><span><b>${k}</b>parole sicure</span><span><b>${xp}</b>punti</span></div></div>
- <button class="en-go" id="enReel"><div>Scorri le carte<small>${d?d+' da ripassare · ':''}${nw} nuove · ${C.length} nel tuo quaderno</small></div><div class="en-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1a1a2e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><i>${Math.round(pct*100)}%</i></div></button>
- <div class="en-plan"><h3>${isT('cards')&&isT('game')&&isT('exam')?'Giornata completa 🔥':'Il piano di oggi · 15 minuti'}</h3><ul><li class="${isT('cards')?'ok':''}"><i>${isT('cards')?'✓':'1'}</i><span>Scorri le carte (5 min)</span></li><li class="${isT('game')?'ok':''}"><i>${isT('game')?'✓':'2'}</i><span>Un gioco: sprint, ascolto o un kit (3 min)</span></li><li class="${isT('exam')?'ok':''}"><i>${isT('exam')?'✓':'3'}</i><span>Un esercizio d’esame, Part 1–4 (7 min)</span></li></ul></div>
+ <button class="en-go" id="enReel"><div>Scorri le carte<small>${d?d+' da ripassare · ':''}${nw} nuove · ${C.filter(c=>!c.b2).length} dal quaderno + ${B2C().length} parole B2</small></div><div class="en-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1a1a2e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><i>${Math.round(pct*100)}%</i></div></button>
+ <div class="en-plan"><h3>${isT('cards')&&isT('game')&&isT('exam')?'Giornata completa 🔥':'Il piano di oggi · 20 minuti'}</h3><ul><li class="${isT('cards')?'ok':''}" data-g="cards" style="cursor:pointer"><i>${isT('cards')?'✓':'1'}</i><span>Le carte: ripasso + parole nuove (5 min) ›</span></li><li class="${isT('game')?'ok':''}" data-g="${errDue().length?'errs':'sprint'}" style="cursor:pointer"><i>${isT('game')?'✓':'2'}</i><span>${errDue().length?'I tuoi errori da rifare: '+errDue().length:'Sprint 60 secondi'} (3 min) ›</span></li><li class="${isT('exam')?'ok':''}" data-g="${todayPart()[0]}" style="cursor:pointer"><i>${isT('exam')?'✓':'3'}</i><span>Oggi tocca a: <b>${todayPart()[1]}</b> (10 min) ›</span></li></ul></div>
  <div class="en-exam"><div style="flex:1"><b style="font-size:16px;color:var(--ink)">${days2!=null&&days2>=0?'Mancano':'Quando fai l’esame?'}</b>${days2!=null&&days2>=0?`<div><b>${days2}</b> giorni al B2</div>`:'<div class="sub" style="margin:0">Metti la data: conto i giorni</div>'}</div><input type="date" id="enDate" value="${esc(exam)}" aria-label="Data dell’esame"></div>
  <div class="en-sec">GIOCA · 3 MINUTI</div>
  <div class="en-grid">
@@ -139,12 +140,18 @@ function render(){const C=CARDS(),d=C.filter(due).length,nw=Math.min(10,C.filter
  <button class="en-t" data-g="fix" style="--bg2:linear-gradient(150deg,#7a3cf0,#b06bff)"><span class="em">✍️</span><b>Le correzioni</b><small>${E.V.filter(v=>v[6]).length} errori del quaderno</small></button>
  <button class="en-t" data-g="stars" style="--bg2:linear-gradient(150deg,#ff8a00,#ffc23f)"><span class="em">⭐</span><b>Le stelline</b><small>Le ${E.V.filter(v=>v[5]).length} parole che hai segnato</small></button>
  </div>
- <div class="en-sec">ALLENATI PER L’ESAME</div>
+ <div class="en-sec">SCOPRI E RIPASSA</div>
  <div class="en-grid">
- <button class="en-t" data-g="mc" style="--bg2:linear-gradient(150deg,#2b3cf0,#5468ff)"><span class="em">🅰️</span><b>Part 1</b><small>Multiple-choice cloze</small></button>
- <button class="en-t" data-g="oc" style="--bg2:linear-gradient(150deg,#1a237e,#3949ab)"><span class="em">🕳️</span><b>Part 2</b><small>Open cloze</small></button>
- <button class="en-t" data-g="wf" style="--bg2:linear-gradient(150deg,#0b3d4a,#1f7a8c)"><span class="em">🧩</span><b>Part 3</b><small>Word formation</small></button>
- <button class="en-t" data-g="kt" style="--bg2:linear-gradient(150deg,#7b1020,#e8322a)"><span class="em">🔑</span><b>Part 4</b><small>Key word transformation</small></button>
+ <button class="en-t" data-g="b2" style="--bg2:linear-gradient(150deg,#21b36b,#0f8a6a)"><span class="em">🆕</span><b>Parole B2</b><small>${B2C().filter(isNew).length} da scoprire, per argomento</small></button>
+ <button class="en-t" data-g="errs" style="--bg2:linear-gradient(150deg,#e8322a,#7b1020)"><span class="em">🔁</span><b>I tuoi errori</b><small>${errDue().length?errDue().length+' da rifare oggi':Object.keys(errs).length?'Niente per oggi':'Qui tornano gli spazi sbagliati'}</small></button>
+ </div>
+ <div class="en-sec">USE OF ENGLISH · COME ALL’ESAME</div>
+ <div class="en-grid">
+ <button class="en-t" data-g="mc" style="--bg2:linear-gradient(150deg,#2b3cf0,#5468ff)"><span class="em">🅰️</span><b>Part 1</b><small>Un testo, 8 spazi, 4 opzioni</small></button>
+ <button class="en-t" data-g="oc" style="--bg2:linear-gradient(150deg,#1a237e,#3949ab)"><span class="em">🕳️</span><b>Part 2</b><small>Un testo, 8 spazi, una parola</small></button>
+ <button class="en-t" data-g="wf" style="--bg2:linear-gradient(150deg,#0b3d4a,#1f7a8c)"><span class="em">🧩</span><b>Part 3</b><small>Un testo, 8 parole da trasformare</small></button>
+ <button class="en-t" data-g="kt" style="--bg2:linear-gradient(150deg,#7b1020,#e8322a)"><span class="em">🔑</span><b>Part 4</b><small>6 frasi da riscrivere</small></button>
+ <button class="en-t w" data-g="quick" style="--bg2:linear-gradient(150deg,#3b3b6b,#5468ff)"><b>⚡ Frasi veloci Part 1–4</b><small>Una frase alla volta, per scaldarti</small></button>
  </div>
  <div class="en-sec">LE ALTRE PROVE DELL’ESAME</div>
  <div class="en-grid">
@@ -154,6 +161,8 @@ function render(){const C=CARDS(),d=C.filter(due).length,nw=Math.min(10,C.filter
  <button class="en-t" data-g="r7" style="--bg2:linear-gradient(150deg,#5a2a86,#9a5ad8)"><span class="em">🔎</span><b>Reading 7</b><small>Chi dice cosa? 4 testi</small></button>
  <button class="en-t" data-g="l1" style="--bg2:linear-gradient(150deg,#0f8a6a,#22c08a)"><span class="em">🎧</span><b>Listening 1</b><small>Brani brevi, scelta multipla</small></button>
  <button class="en-t" data-g="l2" style="--bg2:linear-gradient(150deg,#00796b,#26a69a)"><span class="em">📝</span><b>Listening 2</b><small>Ascolta e completa 10 frasi</small></button>
+ <button class="en-t" data-g="l3" style="--bg2:linear-gradient(150deg,#0b5d4a,#22a07a)"><span class="em">👥</span><b>Listening 3</b><small>5 persone, abbina le frasi</small></button>
+ <button class="en-t" data-g="l4" style="--bg2:linear-gradient(150deg,#114a3a,#2b8c6a)"><span class="em">🎙️</span><b>Listening 4</b><small>Intervista, 7 domande</small></button>
  <button class="en-t" data-g="wr" style="--bg2:linear-gradient(150deg,#b8321a,#ff8a00)"><span class="em">✍️</span><b>Writing</b><small>Scrivi, Claude corregge</small></button>
  <button class="en-t w" data-g="sp" style="--bg2:linear-gradient(150deg,#e8322a,#ff6b57)"><b>🗣️ Speaking</b><small>Rispondi a voce alle domande d’esame, Claude ti dà un giudizio</small></button>
  <button class="en-t" data-g="kitw" style="--bg2:linear-gradient(150deg,#0f8a6a,#2bb38a)"><span class="em">✍️</span><b>Writing kit</b><small>${KITC('w').length} frasi per essay, email, review</small></button>
@@ -163,15 +172,15 @@ function render(){const C=CARDS(),d=C.filter(due).length,nw=Math.min(10,C.filter
  </div>`;
  root.querySelector('#enReel').onclick=()=>reel();
  root.querySelector('#enDate').onchange=e=>{exam=e.target.value;S.set('exam',exam);render()};
- root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>G[b.dataset.g]())}
+ root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{bump(b.dataset.g);G[b.dataset.g]()})}
 
 /* ---------- reel delle carte ---------- */
-function deck(){const C=CARDS();const d=shuffle(C.filter(due)).map(c=>box[c.id]&&box[c.id].b>=2&&Math.random()<.6?Object.assign({},c,{rev:true}):c);const nw=C.filter(isNew).sort((a,b)=>(b.star-a.star)||(a.n>b.n?1:-1)).slice(0,10);return [...d,...nw].slice(0,25)}
+function deck(){const C=CARDS();const d=shuffle(C.filter(due)).map(c=>box[c.id]&&box[c.id].b>=2&&Math.random()<.6?Object.assign({},c,{rev:true}):c);const nq=C.filter(c=>isNew(c)&&!c.b2).sort((a,b)=>(b.star-a.star)||(a.n>b.n?1:-1)).slice(0,5),nb=C.filter(c=>isNew(c)&&c.b2).slice(0,10-nq.length);return [...d,...shuffle([...nq,...nb])].slice(0,25)}
 function reel(list,title){const L=list||deck();if(!L.length){toastE('Per oggi hai finito tutte le carte! Torna domani.');return}
  const el=document.createElement('div');el.className='en-reel';el.setAttribute('role','dialog');let done=0,combo=0,score=0;
  el.innerHTML=`<div class="en-top"><button aria-label="Chiudi">✕</button><div class="en-pb"><i style="width:0"></i></div><div class="en-combo"></div></div>`+
  L.map((c,i)=>`<section class="en-card" data-i="${i}" style="--g:${GR[i%GR.length]};--b:${BL[i%BL.length]}"><div class="bg"></div><div class="bl"></div><div class="en-in">
-  <span class="en-n ${c.fix?'fx':c.star?'st':''}">${c.rev?'🔁 al contrario':c.kit?(c.kit==='w'?'✍️ Writing':'🗣️ Speaking'):c.fix?'✍️ corretta':c.star?'⭐ segnata':'#'+esc(c.n)} · ${i+1}/${L.length}</span>
+  <span class="en-n ${c.fix?'fx':c.star?'st':''}">${c.rev?'🔁 al contrario':c.b2&&!box[c.id]?'🆕 B2 · '+esc(c.b2):c.kit?(c.kit==='w'?'✍️ Writing':'🗣️ Speaking'):c.fix?'✍️ corretta':c.star?'⭐ segnata':'#'+esc(c.n)} · ${i+1}/${L.length}</span>
   <div class="en-w">${esc(c.rev?c.it:c.en)}</div><div class="en-tap">Tocca per girare · ${c.rev?'dillo in inglese, ad alta voce':'come si dice in italiano?'}</div>
   <div class="en-back"><div class="en-it">${esc(c.rev?c.en:c.it)}</div>${c.ex?`<div class="en-ex">“${esc(c.ex)}”</div>`:''}${c.nt?`<div class="en-nt">💡 ${esc(c.nt)}</div>`:''}
   <div class="en-act"><button class="s" data-a="say" aria-label="Ascolta">🔊</button><button class="r" data-a="no">Ripassa</button><button class="k" data-a="ok">Lo so ✓</button></div></div></div>
@@ -187,7 +196,7 @@ function reel(list,title){const L=list||deck();if(!L.length){toastE('Per oggi ha
   if(!card||card.classList.contains('en-end'))return;const i=+card.dataset.i,c=L[i];
   if(!b){if(!card.classList.contains('flip')){card.classList.add('flip');say(c.en)}return}
   if(b.dataset.a==='say'){say(c.en+'. '+(c.ex||''));return}
-  if(card.dataset.g)return;card.dataset.g=1;const ok=b.dataset.a==='ok';grade(c,ok);done++;
+  if(card.dataset.g)return;card.dataset.g=1;const ok=b.dataset.a==='ok';grade(c,ok,true);done++;
   if(ok){combo++;score+=5+Math.min(combo,10);vib(15)}else{combo=0;score+=2;vib([10,30,10])}
   cb.textContent=combo>1?'×'+combo+' 🔥':'';pb.style.width=(done/L.length*100)+'%';
   const nx=card.nextElementSibling;if(nx){setTimeout(()=>nx.scrollIntoView({behavior:'smooth'}),180);if(nx.classList.contains('en-end'))finish()}});
@@ -208,7 +217,7 @@ function choiceGame(title,items,opts={}){const o=shell(title);let k=0,pts=0,comb
   o.b.innerHTML=`<p class="sub" style="font-weight:800">${esc(q.lab||title)}${combo>1?' · combo ×'+combo+' 🔥':''}</p><div class="en-q">${esc(q.q)}</div>${ord.map(j=>`<button class="en-opt" data-j="${j}">${esc(q.o[j])}</button>`).join('')}<div id="enF"></div>`;
   let ans=false;o.b.querySelectorAll('.en-opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const ok=+b.dataset.j===q.a;
    o.b.querySelectorAll('.en-opt').forEach(x=>{if(+x.dataset.j===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
-   if(ok){right++;combo++;pts+=5+Math.min(combo,10);vib(12)}else{combo=0;vib([10,30,10])}if(q.c)grade(q.c,ok);
+   if(ok){right++;combo++;pts+=5+Math.min(combo,10);vib(12)}else{combo=0;vib([10,30,10])}if(q.c)grade(q.c,ok);if(q.cb)q.cb(ok);
    if(q.e&&!ok)o.b.querySelector('#enF').innerHTML=`<div class="en-fb no">${esc(q.e)}</div>`;
    k++;o.pb.style.width=(k/items.length*100)+'%';setTimeout(next,ok?(t?350:700):(q.e?2200:1200))})};next()}
 function typeGame(title,items){const o=shell(title);let k=0,pts=0,right=0;
@@ -217,7 +226,7 @@ function typeGame(title,items){const o=shell(title);let k=0,pts=0,right=0;
   <div class="en-in2"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Risposta" placeholder="${esc(q.ph||'Scrivi qui')}"></div><button class="en-btn">Controlla</button><div id="enF"></div>`;
   const inp=o.b.querySelector('input'),bt=o.b.querySelector('.en-btn');if(q.audio){o.b.querySelector('.en-sp').onclick=()=>say(q.audio);setTimeout(()=>say(q.audio),300)}inp.focus();
   let ck=false;const go=()=>{if(ck){k++;o.pb.style.width=(k/items.length*100)+'%';next();return}ck=true;const v=norm(inp.value),ok=q.acc.some(a=>norm(a)===v);
-   if(ok){right++;pts+=10;vib(12)}else vib([10,30,10]);if(q.c)grade(q.c,ok);
+   if(ok){right++;pts+=10;vib(12)}else vib([10,30,10]);if(q.c)grade(q.c,ok);if(q.cb)q.cb(ok);
    o.b.querySelector('#enF').innerHTML=`<div class="en-fb ${ok?'ok':'no'}">${ok?'Giusto! ':'Era: '}<b>${esc(q.show||q.acc[0])}</b>${q.e?'<br>'+esc(q.e):''}</div>`;bt.textContent='Avanti →';inp.disabled=true};
   bt.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}};next()}
 const mcFromCards=(cs,n)=>shuffle(cs).slice(0,n).map(c=>{const others=shuffle(CARDS().filter(x=>x.id!==c.id)).slice(0,3).map(x=>x.it);return {q:c.en,o:[c.it,...others],a:0,c,lab:'Che cosa vuol dire?',e:c.ex?'“'+c.ex+'”':''}});
@@ -229,6 +238,57 @@ let SMP,DIC;const useCap=async n=>{try{return window.claude&&claude.use?await cl
 const finBtn=(o,pts,msg)=>{const b=document.createElement('button');b.className='en-btn';b.textContent='Fine →';b.onclick=()=>endG(o,pts,msg);o.b.appendChild(b)};
 const chooser=(o,ans,num)=>o.b.addEventListener('click',e=>{const b=e.target.closest('.en-ch button');if(!b||o.done)return;const g=b.parentElement;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));ans[g.dataset.q]=num?+b.dataset.j:b.dataset.j});
 const markAns=(o,i,right,ans)=>o.b.querySelectorAll(`[data-q="${i}"] button`).forEach(x=>{const v=typeof right==='number'?+x.dataset.j:x.dataset.j;x.classList.remove('on');if(v===right)x.classList.add('ok');else if(ans[i]===v)x.classList.add('no')});
+/* ---------- B2: Use of English come all'esame, Listening 3–4, errori da ripassare ---------- */
+const B=window.ENGB||{};if(B.W&&X.W&&!X._bw){X.W.push(...B.W);X._bw=1}
+const KTP=()=>[...(E.KT||[]),...(B.U4||[])];
+const gapHTML=(T,off,stem)=>esc(T.x).replace(/\[(\d)\]/g,(m,n)=>`<b class="gap">${+n+off}</b>`+(stem?` <small style="font-weight:900;color:var(--co)">(${esc(T.w[+n-1])})</small>`:''));
+const right1=(T,p,k)=>p===1?T.o[k][T.a[k]]:T.a[k][0];
+function sentOf(T,p,i){const x=T.x.replace(/\[(\d)\]/g,(m,n)=>+n-1===i?'@@@':right1(T,p,+n-1));const ss=x.match(/[^.!?]+[.!?”"]*\s*/g)||[x];return(ss.find(s=>s.includes('@@@'))||x).trim().replace('@@@','___')}
+let errs=S.get('errs',{});
+const errDue=()=>Object.entries(errs).filter(([k,e])=>e.d<=today());
+function addErr(key,e){errs[key]=Object.assign(e,{b:0,d:addD(1)});S.set('errs',errs)}
+function errDone(key,ok){const e=errs[key];if(!e)return;if(ok){e.b++;if(e.b>=4){delete errs[key]}else e.d=addD([1,3,7,16][e.b])}else{e.b=0;e.d=addD(1)}S.set('errs',errs)}
+const pickT=(L,k)=>{const last=S.get('lu_'+k,-1);let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===last)i=(i+1)%L.length;S.set('lu_'+k,i);return[L[i],i]};
+const inpH=(id,w)=>`<input data-in="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;font-size:17px;font-weight:800;border:2px solid #ddd6f3;border-radius:10px;padding:6px 8px;width:${w||170}px;max-width:100%" aria-label="Risposta">`;
+const PNAME={1:'Multiple-choice cloze',2:'Open cloze',3:'Word formation',4:'Key word transformation'};
+const PTIP={1:'Leggi tutto il testo prima di scegliere. Guarda la parola dopo lo spazio: spesso decide (a preposizione, a collocazione).',2:'Una parola sola, quasi sempre grammaticale: preposizioni, articoli, pronomi relativi, ausiliari, connettivi.',3:'Capisci che parte del discorso serve (nome, aggettivo, avverbio) e se ci vuole un prefisso negativo o il plurale.',4:'Da 2 a 5 parole, compresa quella data, che non va cambiata. Il significato resta uguale. All’esame vale 2 punti.'};
+function uoe(p){const o=shell('Part '+p+' · Use of English');const ans={};
+ if(p===4){const Q=shuffle(KTP()).slice(0,6);
+  o.b.innerHTML=`<div class="en-q">Part 4 · ${PNAME[4]}</div><p class="sub">${PTIP[4]}</p>`+Q.map((q,i)=>`<div class="en-qb"><h4 style="font-weight:700">${i+1}. ${esc(q[0])}<br><b style="color:var(--pr)">${esc(q[1])}</b><br>${esc(q[2])} ${inpH('k'+i,220)} ${esc(q[3])}</h4></div>`).join('')+`<button class="en-btn" id="enChk">Controlla</button><div id="enF"></div>`;
+  o.b.querySelector('#enChk').onclick=function(){let ok=0;Q.forEach((q,i)=>{const el=o.b.querySelector(`[data-in="k${i}"]`),r=q[5].some(a=>norm(a)===norm(el.value));if(r)ok++;else addErr('k|'+norm(q[0]).slice(0,40),{p:4,q});el.disabled=true;el.style.borderColor=r?'#21b36b':'#e8322a';if(!r)el.insertAdjacentHTML('afterend',` <small style="color:#168a51;font-weight:900">${esc(q[4])}</small>`)});
+   this.remove();o.pb.style.width='100%';o.b.querySelector('#enF').innerHTML=`<div class="en-fb ${ok>=4?'ok':'no'}">${ok} su 6 · ${ok*2} punti su 12. ${ok<6?'Quelle sbagliate tornano in “I tuoi errori”.':''}</div>`;finBtn(o,ok*8,`${ok} su 6 nella Part 4`)};return}
+ const[T,ti]=pickT(B['U'+p]||[],'u'+p);if(!T){o.b.innerHTML='<p class="sub">Nessun testo.</p>';return}
+ o.b.innerHTML=`<div class="en-q">Part ${p} · ${PNAME[p]}</div><p class="sub">${PTIP[p]}</p><h3 style="margin:14px 0 6px">${esc(T.t)}</h3><div class="en-txt" style="line-height:1.8">${gapHTML(T,0,p===3)}</div>`+
+  T.x.match(/\[\d\]/g).map((_,i)=>`<div class="en-qb"><h4>${i+1}.${p===3?` <b style="color:var(--co)">${esc(T.w[i])}</b>`:''}</h4>${p===1?`<div class="en-ch" data-q="${i}">${shuffle([0,1,2,3]).map((j,k)=>`<button data-j="${j}">${'ABCD'[k]}. ${esc(T.o[i][j])}</button>`).join('')}</div>`:inpH('g'+i)}</div>`).join('')+`<button class="en-btn" id="enChk">Controlla</button><div id="enF"></div>`;
+ if(p===1)chooser(o,ans,true);
+ o.b.querySelector('#enChk').onclick=function(){if(o.done)return;o.done=1;let ok=0;
+  T.a.forEach((a,i)=>{let r;if(p===1){r=ans[i]===a;markAns(o,i,a,ans)}else{const el=o.b.querySelector(`[data-in="g${i}"]`);r=a.some(x=>norm(x)===norm(el.value));el.disabled=true;el.style.borderColor=r?'#21b36b':'#e8322a';if(!r)el.insertAdjacentHTML('afterend',` <small style="color:#168a51;font-weight:900">${esc(a.join(' / '))}</small>`)}
+   if(r)ok++;else addErr('u'+p+'|'+ti+'|'+i,{p,s:sentOf(T,p,i),acc:p===1?[T.o[i][a]]:a,o:p===1?T.o[i]:null,w:p===3?T.w[i]:null})});
+  this.remove();o.pb.style.width='100%';o.b.querySelector('#enF').innerHTML=`<div class="en-fb ${ok>=6?'ok':'no'}">${ok} su 8. ${ok>=6?'Livello B2.':'Sotto il B2: rileggi le frasi sbagliate.'} ${ok<8?'Gli spazi sbagliati tornano in “I tuoi errori”, da domani.':''}</div>`;finBtn(o,ok*5,`${ok} su 8 nella Part ${p}`)}}
+function errReview(){const D=errDue();if(!D.length){toastE('Nessun errore da ripassare oggi 👍');return}
+ typeGame('I tuoi errori',shuffle(D).slice(0,12).map(([k,e])=>e.p===4?{html:`${esc(e.q[0])}<div style="margin-top:10px;font-size:20px;color:var(--pr)">${esc(e.q[1])}</div><div style="margin-top:10px;font-size:20px">${esc(e.q[2])} … ${esc(e.q[3])}</div>`,q:e.q[0],acc:e.q[5],show:e.q[4],lab:'Part 4 · da rifare',ph:'2–5 parole',cb:ok=>errDone(k,ok)}
+  :{html:esc(e.s).replace('___','<u>&nbsp;?&nbsp;</u>')+(e.w?`<div style="margin-top:10px;font-size:18px;color:var(--co)">${esc(e.w)}</div>`:'')+(e.o?`<div style="margin-top:10px;font-size:16px">${e.o.map(x=>esc(x)).join(' · ')}</div>`:''),q:e.s,acc:e.acc,lab:'Part '+e.p+' · da rifare',ph:e.p===1?'scrivi la parola giusta':'una parola',cb:ok=>errDone(k,ok)}))}
+let VO2=null;const pickV2=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));VO2=v.find(x=>x!==VO&&/en-GB/i.test(x.lang))||v.find(x=>x!==VO)||null}catch(e){}};
+const sayDialog=lines=>{try{speechSynthesis.cancel();pickV2();lines.forEach(([w,t],i)=>(t.match(/[^.!?]+[.!?]+["”’]?\s*/g)||[t]).forEach(x=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang='en-GB';const alt=w!=='I';if(alt&&VO2)u.voice=VO2;else if(VO)u.voice=VO;u.pitch=alt&&!VO2?.8:1;u.rate=.95;speechSynthesis.speak(u)}))}catch(e){}};
+function lisP3(){const[T]=pickT(B.L3||[],'l3'),o=shell('Part 3 · Listening'),ans={},L=Object.keys(T.o);
+ o.b.innerHTML=`<div class="en-q">${esc(T.t)}</div><p class="sub">${esc(T.q)} Leggi prima le frasi. All’esame ascolti tutto due volte.</p><div class="en-qb">${L.map(k=>`<p style="margin:6px 0"><b>${k}</b> ${esc(T.o[k])}</p>`).join('')}</div><button class="en-play" id="enAll">▶ Ascolta tutti</button>`+
+  T.s.map((s,i)=>`<div class="en-qb"><h4>Speaker ${i+1} <button class="en-row" data-pl="${i}" style="display:inline-block;width:auto;padding:4px 12px;margin-left:8px">▶</button></h4><div class="en-ch" data-q="${i}">${L.map(k=>`<button data-j="${k}">${k}</button>`).join('')}</div></div>`).join('')+`<button class="en-btn" id="enChk">Controlla</button><div id="enF"></div>`;
+ chooser(o,ans,false);
+ o.b.querySelector('#enAll').onclick=()=>sayLong(T.s.map((s,i)=>'Speaker '+(i+1)+'. '+s).join(' '));
+ o.b.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)sayLong(T.s[+b.dataset.pl])});
+ o.b.querySelector('#enChk').onclick=function(){if(o.done)return;o.done=1;let ok=0;T.a.forEach((a,i)=>{markAns(o,i,a,ans);if(ans[i]===a)ok++});try{speechSynthesis.cancel()}catch(e){}
+  this.remove();o.pb.style.width='100%';o.b.querySelector('#enF').innerHTML=`<div class="en-fb ${ok>=4?'ok':'no'}">${ok} su 5.</div><details class="en-qb"><summary><b>Leggi i testi</b></summary>${T.s.map((s,i)=>`<p><b>${i+1}.</b> ${esc(s)}</p>`).join('')}</details>`;finBtn(o,ok*8,`${ok} su 5 nel Listening 3`)}}
+function lisP4(){const[T]=pickT(B.L4||[],'l4'),o=shell('Part 4 · Listening'),ans={};
+ o.b.innerHTML=`<div class="en-q">${esc(T.t)}</div><p class="sub">Un’intervista di qualche minuto. Leggi prima le 7 domande, poi ascolta. All’esame la senti due volte.</p><button class="en-play" id="enAll">▶ Ascolta l’intervista</button>`+
+  T.q.map((q,i)=>`<div class="en-qb"><h4>${i+1}. ${esc(q[0])}</h4><div class="en-ch" data-q="${i}">${q[1].map((x,j)=>`<button data-j="${j}">${'ABC'[j]}. ${esc(x)}</button>`).join('')}</div></div>`).join('')+`<button class="en-btn" id="enChk">Controlla</button><div id="enF"></div>`;
+ chooser(o,ans,true);let plays=0;
+ o.b.querySelector('#enAll').onclick=function(){plays++;sayDialog(T.d);this.textContent=plays>=2?'▶ Ascolta ancora (all’esame finisce qui)':'▶ Ascolta di nuovo'};
+ o.b.querySelector('#enChk').onclick=function(){if(o.done)return;o.done=1;let ok=0;T.q.forEach((q,i)=>{markAns(o,i,q[2],ans);if(ans[i]===q[2])ok++});try{speechSynthesis.cancel()}catch(e){}
+  this.remove();o.pb.style.width='100%';o.b.querySelector('#enF').innerHTML=`<div class="en-fb ${ok>=5?'ok':'no'}">${ok} su 7.</div><details class="en-qb"><summary><b>Leggi l’intervista</b></summary>${T.d.map(([w,t])=>`<p><b>${w==='I'?'Interviewer':'Guest'}:</b> ${esc(t)}</p>`).join('')}</details>`;finBtn(o,ok*7,`${ok} su 7 nel Listening 4`)}}
+/* cosa allenare oggi: la parte d'esame fatta meno volte */
+const EXK=[['u1','Part 1 · Use of English'],['u2','Part 2 · Use of English'],['u3','Part 3 · Use of English'],['u4','Part 4 · Use of English'],['r5','Reading 5'],['l3','Listening 3'],['r6','Reading 6'],['l1','Listening 1'],['r7','Reading 7'],['l4','Listening 4'],['l2','Listening 2'],['wr','Writing'],['sp','Speaking']];
+let pp=S.get('pp',{});const bump=k=>{if(EXK.some(x=>x[0]===k)){pp[k]=(pp[k]||0)+1;S.set('pp',pp)}};
+const todayPart=()=>EXK.slice().sort((a,b)=>(pp[a[0]]||0)-(pp[b[0]]||0))[0];
 function readP5(){const T=X.R5[Math.floor(Math.random()*X.R5.length)],o=shell('Part 5 · Reading'),ans={};
  o.b.innerHTML=`<div class="en-q">${esc(T.t)}</div><p class="sub">Leggi il testo e scegli la risposta giusta. All’esame hai circa 18 minuti.</p><div class="en-txt">${T.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`+T.q.map((q,i)=>`<div class="en-qb"><h4>${i+1}. ${esc(q[0])}</h4><div class="en-ch" data-q="${i}">${q[1].map((x,j)=>`<button data-j="${j}">${'ABCD'[j]}. ${esc(x)}</button>`).join('')}</div></div>`).join('')+`<button class="en-btn" id="enChk">Controlla</button><div id="enF"></div>`;
  chooser(o,ans,true);
@@ -299,16 +359,16 @@ function speakQ(o,part){const SP=X.SP;let q,prompt;
 
 /* ---------- simulazione: Reading & Use of English completo, 75 minuti ---------- */
 function mockExam(){const o=shell('Part · Simulazione d’esame'),E2=window.ENGD,X2=window.ENGX||{};
- const P1=shuffle(E2.MC).slice(0,8),P2=shuffle(E2.OC).slice(0,8),P3=shuffle(E2.WF).slice(0,8),P4=shuffle(E2.KT).slice(0,6),R5=X2.R5[Math.floor(Math.random()*X2.R5.length)],R6=X2.R6[Math.floor(Math.random()*X2.R6.length)],R7=X2.R7[Math.floor(Math.random()*X2.R7.length)],L6=Object.keys(R6.s),L7=Object.keys(R7.x);
+ const BB=window.ENGB||{},T1=pickT(BB.U1,'m1')[0],T2=pickT(BB.U2,'m2')[0],T3=pickT(BB.U3,'m3')[0],P4=shuffle(KTP()).slice(0,6),R5=X2.R5[Math.floor(Math.random()*X2.R5.length)],R6=X2.R6[Math.floor(Math.random()*X2.R6.length)],R7=X2.R7[Math.floor(Math.random()*X2.R7.length)],L6=Object.keys(R6.s),L7=Object.keys(R7.x);
  const ans={};let left=75*60;const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');o.tm.textContent=fmt(left);
  o.iv=setInterval(()=>{left--;o.tm.textContent=fmt(Math.max(0,left));if(left===600)toastE('Mancano 10 minuti');if(left<=0){clearInterval(o.iv);toastE('Tempo scaduto: consegno io');grade()}},1000);
  const ch=(id,opts)=>`<div class="en-ch" data-q="${id}">${opts.map(([v,l])=>`<button data-j="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
  const inp=id=>`<input data-in="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;font-size:17px;font-weight:800;border:2px solid #ddd6f3;border-radius:10px;padding:6px 8px;width:190px;max-width:100%" aria-label="Risposta">`;
  const H=t=>`<h2 style="margin:26px 0 4px">${t}</h2>`;
  o.b.innerHTML=`<div class="en-q">Simulazione: Reading & Use of English</div><p class="sub">7 parti, 75 minuti, come all’esame. Il tempo è in alto a destra. Rispondi a tutto, poi “Consegna”. Puoi saltare e tornare indietro.</p>`+
- H('Part 1 · scegli la parola')+P1.map((q,i)=>`<div class="en-qb"><h4>${i+1}. ${esc(q[0])}</h4>${ch('p1-'+i,q[1].map((x,j)=>[j,x]))}</div>`).join('')+
- H('Part 2 · una parola sola')+P2.map((q,i)=>`<div class="en-qb"><h4 style="font-weight:700">${i+9}. ${esc(q[0])}</h4>${inp('p2-'+i)}</div>`).join('')+
- H('Part 3 · trasforma la parola')+P3.map((q,i)=>`<div class="en-qb"><h4 style="font-weight:700">${i+17}. ${esc(q[0])} <b style="color:var(--co)">${esc(q[1])}</b></h4>${inp('p3-'+i)}</div>`).join('')+
+ H('Part 1 · '+esc(T1.t))+`<div class="en-txt" style="line-height:1.8">${gapHTML(T1,0)}</div>`+T1.o.map((op,i)=>`<div class="en-qb"><h4>${i+1}.</h4>${ch('p1-'+i,shuffle([0,1,2,3]).map((j,k)=>[j,'ABCD'[k]+'. '+op[j]]))}</div>`).join('')+
+ H('Part 2 · '+esc(T2.t))+`<div class="en-txt" style="line-height:1.8">${gapHTML(T2,8)}</div>`+T2.a.map((q,i)=>`<div class="en-qb"><h4 style="font-weight:700">${i+9}.</h4>${inp('p2-'+i)}</div>`).join('')+
+ H('Part 3 · '+esc(T3.t))+`<div class="en-txt" style="line-height:1.8">${gapHTML(T3,16,true)}</div>`+T3.w.map((w,i)=>`<div class="en-qb"><h4 style="font-weight:700">${i+17}. <b style="color:var(--co)">${esc(w)}</b></h4>${inp('p3-'+i)}</div>`).join('')+
  H('Part 4 · da 2 a 5 parole')+P4.map((q,i)=>`<div class="en-qb"><h4 style="font-weight:700">${i+25}. ${esc(q[0])} <b style="color:var(--pr)">${esc(q[1])}</b><br>${esc(q[2])} … ${esc(q[3])}</h4>${inp('p4-'+i)}</div>`).join('')+
  H('Part 5 · '+esc(R5.t))+`<div class="en-txt">${R5.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`+R5.q.map((q,i)=>`<div class="en-qb"><h4>${i+31}. ${esc(q[0])}</h4>${ch('p5-'+i,q[1].map((x,j)=>[j,'ABCD'[j]+'. '+x]))}</div>`).join('')+
  H('Part 6 · '+esc(R6.t))+`<div class="en-txt">${R6.parts.map(x=>/^\[\d\]$/.test(x)?`<b class="gap">${+x.slice(1,2)+36}</b>`:esc(x)).join('')}</div><div class="en-qb">${L6.map(k=>`<p style="margin:6px 0"><b>${k}</b> ${esc(R6.s[k])}</p>`).join('')}</div>`+R6.a.map((_,i)=>`<div class="en-qb"><h4>${i+37}.</h4>${ch('p6-'+i,L6.map(k=>[k,k]))}</div>`).join('')+
@@ -319,9 +379,9 @@ function mockExam(){const o=shell('Part · Simulazione d’esame'),E2=window.ENG
  function grade(){if(o.done)return;o.done=1;clearInterval(o.iv);const sc={};const add=(k,m,ok,id,right)=>{sc[k]=sc[k]||[0,0];sc[k][1]+=m;if(ok)sc[k][0]+=m;
    const g=o.b.querySelector(`[data-q="${id}"]`);if(g)g.querySelectorAll('button').forEach(x=>{x.classList.remove('on');if(x.dataset.j===String(right))x.classList.add('ok');else if(ans[id]===x.dataset.j)x.classList.add('no')});
    const i2=o.b.querySelector(`[data-in="${id}"]`);if(i2){i2.disabled=true;i2.style.borderColor=ok?'#21b36b':'#e8322a';if(!ok)i2.insertAdjacentHTML('afterend',` <small style="color:#168a51;font-weight:900">${esc(right)}</small>`)}};
-  P1.forEach((q,i)=>add(1,1,ans['p1-'+i]===String(q[2]),'p1-'+i,q[2]));
-  P2.forEach((q,i)=>{const acc=[].concat(q[1]);add(2,1,acc.some(a=>norm(a)===val('p2-'+i)),'p2-'+i,acc[0])});
-  P3.forEach((q,i)=>add(3,1,norm(q[2])===val('p3-'+i),'p3-'+i,q[2]));
+  T1.a.forEach((a,i)=>add(1,1,ans['p1-'+i]===String(a),'p1-'+i,a));
+  T2.a.forEach((acc,i)=>add(2,1,acc.some(a=>norm(a)===val('p2-'+i)),'p2-'+i,acc.join(' / ')));
+  T3.a.forEach((acc,i)=>add(3,1,acc.some(a=>norm(a)===val('p3-'+i)),'p3-'+i,acc.join(' / ')));
   P4.forEach((q,i)=>add(4,2,q[5].some(a=>norm(a)===val('p4-'+i)),'p4-'+i,q[4]));
   R5.q.forEach((q,i)=>add(5,2,ans['p5-'+i]===String(q[2]),'p5-'+i,q[2]));
   R6.a.forEach((a,i)=>add(6,2,ans['p6-'+i]===a,'p6-'+i,a));
@@ -342,12 +402,17 @@ const G={
  kitw(){reel(shuffle(KITC('w')),'Writing kit')},
  kits(){reel(shuffle(KITC('s')),'Speaking kit')},
  stars(){reel(CARDS().filter(c=>c.star),'Le stelline')},
- mc(){choiceGame('Part 1 · Multiple-choice cloze',shuffle(E.MC).slice(0,10).map(m=>({q:m[0],o:m[1],a:m[2],lab:'Scegli la parola giusta'})))},
- oc(){typeGame('Part 2 · Open cloze',shuffle(E.OC).slice(0,10).map(m=>({q:m[0],acc:[].concat(m[1]),lab:'Una parola sola',ph:'una parola'})))},
- wf(){typeGame('Part 3 · Word formation',shuffle(E.WF).slice(0,8).map(m=>({html:esc(m[0]).replace('___','<u>&nbsp;?&nbsp;</u>')+`<div style="margin-top:10px;font-size:18px;color:var(--co)">${esc(m[1])}</div>`,q:m[0],acc:[m[2]],lab:'Trasforma la parola in blu'})))},
- kt(){typeGame('Part 4 · Key word transformation',shuffle(E.KT).slice(0,6).map(m=>({html:`${esc(m[0])}<div style="margin-top:10px;font-size:20px;color:var(--pr)">${esc(m[1])}</div><div style="margin-top:10px;font-size:20px">${esc(m[2])} … ${esc(m[3])}</div>`,q:m[0],acc:m[5],show:m[4],lab:'Da 2 a 5 parole, con la parola rossa',ph:'2–5 parole'})))},
+ cards(){reel()},errs:errReview,l3:lisP3,l4:lisP4,u1:()=>uoe(1),u2:()=>uoe(2),u3:()=>uoe(3),u4:()=>uoe(4),mc:()=>uoe(1),oc:()=>uoe(2),wf:()=>uoe(3),kt:()=>uoe(4),
+ quick(){G[['mcq','ocq','wfq','ktq'][Math.floor(Math.random()*4)]]()},
+ b2(){const o=shell('Parole B2'),C=B2C(),T=[...new Set(C.map(c=>c.b2))];o.pb.style.width='100%';
+  o.b.innerHTML=`<div class="en-q">Parole B2 per argomento</div><p class="sub">Parole e espressioni che all’esame escono spesso, oltre a quelle del tuo quaderno. Ogni giorno nelle carte ne arrivano alcune nuove; qui puoi scegliere tu l’argomento. Se una la sai già, toccando “Lo so” non torna più.</p>`+T.map(t=>{const L=C.filter(c=>c.b2===t),n=L.filter(isNew).length;return `<button class="en-row" data-t="${esc(t)}" style="width:100%;text-align:left"><div><b>${esc(t)}</b><small>${L.length} parole · ${n?n+' da scoprire':'tutte viste'}${L.filter(due).length?' · '+L.filter(due).length+' da ripassare':''}</small></div><div style="font-size:22px">›</div></button>`}).join('');
+  o.b.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const L=C.filter(c=>c.b2===b.dataset.t),list=[...L.filter(due),...L.filter(isNew)].slice(0,15);o.close();if(!list.length){toastE('Per ora le hai viste tutte: tornano quando è il momento');return}reel(list,'Parole B2')}},
+ mcq(){choiceGame('Part 1 · Multiple-choice cloze',shuffle(E.MC).slice(0,10).map(m=>({q:m[0],o:m[1],a:m[2],lab:'Scegli la parola giusta'})))},
+ ocq(){typeGame('Part 2 · Open cloze',shuffle(E.OC).slice(0,10).map(m=>({q:m[0],acc:[].concat(m[1]),lab:'Una parola sola',ph:'una parola'})))},
+ wfq(){typeGame('Part 3 · Word formation',shuffle(E.WF).slice(0,8).map(m=>({html:esc(m[0]).replace('___','<u>&nbsp;?&nbsp;</u>')+`<div style="margin-top:10px;font-size:18px;color:var(--co)">${esc(m[1])}</div>`,q:m[0],acc:[m[2]],lab:'Trasforma la parola in blu'})))},
+ ktq(){typeGame('Part 4 · Key word transformation',shuffle(KTP()).slice(0,6).map(m=>({html:`${esc(m[0])}<div style="margin-top:10px;font-size:20px;color:var(--pr)">${esc(m[1])}</div><div style="margin-top:10px;font-size:20px">${esc(m[2])} … ${esc(m[3])}</div>`,q:m[0],acc:m[5],show:m[4],lab:'Da 2 a 5 parole, con la parola rossa',ph:'2–5 parole'})))},
  mock:mockExam,r5:readP5,r6:readP6,r7:readP7,l1:lisP1,l2:lisP2,wr:writing,sp:speaking,
- map(){const o=shell('Mappa');o.b.innerHTML=`<div class="en-q">Com’è fatto il B2 First</div><p class="sub">${esc(E.SC)}</p>`+E.EX.map(p=>`<h2 style="margin:22px 0 4px">${esc(p.t)}</h2><p class="sub" style="margin:0">${esc(p.d)}</p>`+p.parts.map(x=>`<div class="en-part"><b>${esc(x[0])} · ${esc(x[1])}</b><div style="margin-top:4px">${esc(x[2])}</div></div>`).join('')).join('')+`<p class="sub" style="margin-top:18px">In questa app alleni tutte e quattro le prove: Use of English (parti 1–4), Reading (parti 5–7), Listening (parti 1 e 2, con la voce britannica), Writing corretto da Claude con i criteri Cambridge e Speaking a voce.</p>`;o.pb.style.width='100%'},
+ map(){const o=shell('Mappa');o.b.innerHTML=`<div class="en-q">Com’è fatto il B2 First</div><p class="sub">${esc(E.SC)}</p>`+E.EX.map(p=>`<h2 style="margin:22px 0 4px">${esc(p.t)}</h2><p class="sub" style="margin:0">${esc(p.d)}</p>`+p.parts.map(x=>`<div class="en-part"><b>${esc(x[0])} · ${esc(x[1])}</b><div style="margin-top:4px">${esc(x[2])}</div></div>`).join('')).join('')+`<p class="sub" style="margin-top:18px">In questa app alleni tutte e quattro le prove: Use of English (parti 1–4), Reading (parti 5–7), Listening (tutte e 4 le parti, con la voce britannica), Writing corretto da Claude con i criteri Cambridge e Speaking a voce.</p>`;o.pb.style.width='100%'},
  book(){const o=shell('Quaderno');let q='';const draw=()=>{const ql=q.toLowerCase();const L=CARDS().filter(c=>!ql||(c.en+' '+c.it).toLowerCase().includes(ql));
   o.b.querySelector('#enL').innerHTML=L.map(c=>{const b=box[c.id];return `<div class="en-row"><div><b>${esc(c.en)}</b>${c.fix?' ✍️':''}${c.star?' ⭐':''}<small>${esc(c.it)}</small></div><div style="text-align:right;white-space:nowrap">${b?['🌱','🌿','🌿','🌳','🌳','🏆'][b.b]:'·'}<br><button aria-label="Ascolta" data-s="${esc(c.id)}" style="font-size:20px;min-height:36px">🔊</button></div></div>`}).join('')||'<p class="sub">Nessuna parola trovata.</p>'};
   o.b.innerHTML=`<div class="en-q">Il tuo quaderno</div><p class="sub">${CARDS().length} parole · 🌱 nuova, 🌿 la stai imparando, 🌳 sicura, 🏆 fissata</p>
