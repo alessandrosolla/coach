@@ -96,6 +96,7 @@ const css=`
 .ip-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .ip-door{background:var(--card);box-shadow:var(--sh);border-radius:22px;padding:14px 12px;text-align:left;min-height:118px}.ip-door b{display:block;font-weight:900;font-size:17px;line-height:1.2}.ip-door small{display:block;color:var(--mut);font-weight:600;font-size:12.5px;margin-top:3px;line-height:1.3}
 .ip-door .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;margin-bottom:8px;background:var(--tb)}.ip-door .ic svg{width:22px;height:22px;fill:none;stroke:var(--tc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ip-door.wide{grid-column:1/-1;min-height:0}
 .ip-tool.big{grid-column:1/-1;display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#2d2b3a,#4a3f5c);color:#fff;min-height:0}
 .ip-tool.big small{color:#d9d2e6}.ip-tool.big .ic{margin:0;flex:none;width:52px;height:52px;background:#e39b2d}.ip-tool.big .ic svg{stroke:#fff}
 .ip-rev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffeee9;border-radius:22px;padding:14px;margin-top:12px}
@@ -250,13 +251,16 @@ function renderHomeCard(){const h=document.getElementById('impHome');if(!h)retur
 function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):null;
  root.innerHTML=`<div class="ip-h"><h1>Impresa</h1><span class="ip-chip">${window.ACT&&ACT.streak()?'🔥 '+ACT.streak()+' · ':''}${lv.n} · ${xp} pt</span></div>
  <p class="sub">Dal lunedì al venerdì, dalle 21:00 alle 21:45. Si impara a fare l’impresario sui conti, i clienti e i lavori veri di papà.</p>
+ <a class="ip-go" href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;margin:12px 0 4px;background:#2d2b3a;color:#fff">📝 Nuovo preventivo vero →</a>
+ <p class="sub" style="margin:0 0 12px;font-size:13px">Apre <b>Cantiere</b>: misure, voci con le frasi di papà, prezzi dal suo archivio, PDF. Funziona dentro Claude (app o claude.ai) con il tuo account.</p>
  <div class="ip-hero"><div class="sc">${scene}</div><div class="tx">
  ${l?`<span class="ip-k">Lezione ${posOf(i)} di ${ORD.length} · ${esc(mod.t)}</span><h1 style="font-size:26px;margin-top:4px">${esc(l.t)}</h1>
- <ul class="ip-steps"><li>Ripasso del giorno<span>8 min</span></li><li>Cosa sai già? e lezione${MM.LD[i]?' con il disegno':''}<span>20 min</span></li>${l.biz?'<li>Il compito con papà<span>15 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>':'<li>Cosa compri?<span>7 min</span></li><li>Sopralluogo<span>10 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>'}
+ <ul class="ip-steps"><li>📞 Ti chiamano: misure, giorni, prezzo<span>5 min</span></li><li>Ripasso del giorno<span>6 min</span></li><li>Cosa sai già? e lezione${MM.LD[i]?' con il disegno':''}<span>20 min</span></li>${l.biz?'<li>Il compito con papà<span>15 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>':'<li>Cosa compri?<span>7 min</span></li><li>Sopralluogo<span>10 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>'}
  <button class="ip-go" id="ipStart">Inizia la sessione →</button>${curTask()?`<button class="ghost" data-t="tasks" style="margin-top:8px">📋 Compito con papà: ${esc(curTask().t)}</button>`:''}${!done.length&&!xp?`<p class="sub" style="margin-top:10px">Hai già fatto lezioni da un altro indirizzo (il sito o l’altra app)? I progressi restano là: portali qui da Allenamento → Progressi → <b>I tuoi dati</b>.</p>`:''}`:`<span class="ip-k">Percorso completato</span><h1 style="font-size:26px;margin-top:4px">Hai finito tutte le lezioni</h1><p class="sub">Adesso allenati con i giochi e rifai i preventivi veri dell’archivio.</p><button class="ip-go" id="ipFree">Sessione di ripasso →</button>`}
  </div></div>
  ${(()=>{const n=dueKeys().length;return n?`<button class="ip-rev" id="ipRev"><i>${n}</i><div><b>Da ripassare oggi</b><small>${n===1?'Una domanda':n+' domande'} da rinfrescare prima che le dimentichi · tocca per ripassare</small></div></button>`:''})()}
  <div class="ip-doors">
+ ${window.IMPK?`<button class="ip-door wide" data-door="k" style="--tb:#fff1da;--tc:#e39b2d">${ico('euro')}<b>Quanto costa un lavoro</b><small>Metri quadri, ore e materiali: dal costo vero al prezzo da chiedere. Ponteggio, tinteggiatura, facciate, pavimenti</small></button>`:''}
  ${window.IMPB?`<button class="ip-door wide" data-door="b" style="--tb:#e7eef8;--tc:#4a6fa5">${ico('book')}<b>Le basi, spiegate semplici</b><small>Simulazione di sopralluogo, quiz, materiali, lavori, permessi, prezzi al m²</small></button>`:''}
  <button class="ip-door" data-door="a" style="--tb:#ffe8df;--tc:#f2543f">${ico('target')}<b>Allenati</b><small>7 giochi${weakN()?' · '+weakN()+' punti deboli':''}</small></button>
  <button class="ip-door" data-door="c" style="--tb:#e3f2e9;--tc:#4f8f70">${ico('book')}<b>Consulta</b><small>Prontuario, magazzino, listino</small></button>
@@ -282,13 +286,13 @@ const DOORS={a:['Allenati','Giochi da 5–10 minuti: scegli quello che ti va.',(
  <a class="ip-tool big" href="https://claude.ai/artifact/8gnSrNPrPCmGPkcDDU7z1D" target="_blank" rel="noopener" style="text-decoration:none;color:#fff">${ico('euro')}<div><b>I conti dell’impresa →</b><small>Quanto entra, quanto esce, quanto resta (pagina privata)</small></div></a>`],
  p:['Papà','Quello che si fa insieme a lui.',()=>`${tile('tasks','list','Compiti veri',curTask()?'Questa settimana: '+curTask().t:'Tutti fatti: continua con i prezzi','#e3f2e9','#4f8f70')}
  ${tile('ask','chat','Domande per papà',ask.filter(a=>!a.ok).length?ask.filter(a=>!a.ok).length+' da fare':(window.IMPM.AQ||[]).reduce((n,g)=>n+g.q.length,0)+' domande pronte','#ffeee9','#ff6b57')}
- ${tile('prev','doc','Fai un preventivo','Nello stile di papà','#efe9f6','#6b5a8e')}`]};
+ ${tile('prev','doc','Allenati sul preventivo','Esercizio su modelli pronti. Per quello vero: “Nuovo preventivo vero” in cima','#efe9f6','#6b5a8e')}`]};
 function door(k){const d=DOORS[k];overlay(d[0]);prog(0);put(`<div class="ip-lab">Impresa</div><h1 class="ip-t">${esc(d[0])}</h1><p class="sub">${esc(d[1])}</p><div class="ip-tools" style="margin-top:14px">${d[2]()}</div>`);
  box_().onclick=e=>{const b=e.target.closest('[data-t]');if(b)act(b.dataset.t)}}
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='ipStart'){session(nextL());return}if(b.id==='ipFree'){session(-1);return}
  if(b.id==='ipRev'){runSteps('Ripasso',reviewSteps(15));return}
- if(b.dataset.door){const d=b.dataset.door;if(d==='g')crescere();else if(d==='b')basi();else door(d);return}
+ if(b.dataset.door){const d=b.dataset.door;if(d==='g')crescere();else if(d==='b')basi();else if(d==='k')IMPK.open();else door(d);return}
  if(b.dataset.t){act(b.dataset.t);return}
  if(b.dataset.m){modMenu(+b.dataset.m)}});
 /* ---------- compiti veri con papà + occhio per i prezzi ---------- */
@@ -397,6 +401,41 @@ const caseSteps=id=>{const c=D.C[id];if(!c)return[];
  const r=RB(MM.CR[id]);
  return[q(c.q1,'q1'),q(c.q2,'q2'),orderStep('Sopralluogo · '+c.t,'Come si fa? Metti in ordine le fasi',c.how,'H|'+id),...(r?[matStep(r,'Sopralluogo · '+c.t,'R|'+r.id)]:[]),q(c.q3,'q3',()=>`<div class="ip-exp"><b>Il prezzo vero.</b> ${esc(c.price)}</div>`)]};
 
+/* ---------- passo: ti chiamano per un lavoro (m², giorni, materiale, prezzo) ---------- */
+let calls=S.get('calls',[]);
+const r5=v=>v>=1000?Math.round(v/50)*50:v>=100?Math.round(v/10)*10:Math.round(v);
+const callStep=(sc,lab)=>next=>{const K=window.IMPK;if(!K||!K.calc){next(0);return}
+ const job=K.JOBS.find(j=>j.id===sc.job);if(!job){next(0);return}
+ const d=sc.gen(),q=Math.round(sc.q(d)*10)/10,G=Object.assign(K.GD(),(S.get('k',{})||{}).g||{}),R=K.calc(job,{q},G,K.PD);
+ const hrs=R.q*((R.lab.hs||0)+(R.lab.hc||0)),days=Math.max(.5,Math.round(hrs/16*2)/2),mat=r5(R.mt+R.et),price=R.price;
+ const papa=job.papa?D.P.find(p=>p.id===job.papa):null;let pts=0,ph=0,err=0;
+ const head=`<div class="ip-lab">${esc(lab||'Ti chiamano per un lavoro')}</div><h1 class="ip-t">📞 ${esc(job.t)}</h1><div class="ip-see"><b>Ti chiama ${esc(sc.who)}.</b> ${esc(sc.say(d))}</div>`;
+ const opts=(v,f)=>{const s=[...new Set([v,f(v/2),f(v*2),f(v*1.5)].map(x=>Math.max(f===r5?10:.5,x)))].slice(0,3);return shuffle(s)};
+ const choice=(title,vals,right,fmt,expl,P)=>{put(head+`<h2 style="margin-top:16px">${title}</h2><div class="ip-opts">${vals.map(v=>`<button class="ip-opt" data-v="${v}">${fmt(v)}</button>`).join('')}</div><div id="ipE"></div>`);
+  let a=false;box_().querySelectorAll('.ip-opt').forEach(b=>b.onclick=()=>{if(a)return;a=true;const ok=+b.dataset.v===right;if(ok)pts+=P;else err++;
+   box_().querySelectorAll('.ip-opt').forEach(x=>{if(+x.dataset.v===right)x.classList.add('ok')});if(!ok)b.classList.add('no');
+   box_().querySelector('#ipE').innerHTML=`<div class="ip-exp"><b>${ok?'Giusto.':'Non proprio.'}</b> ${expl}</div><button class="ip-go" id="ipN">Avanti →</button>`;box_().querySelector('#ipN').onclick=step})};
+ const step=()=>{ph++;
+  if(ph===1){put(head+`<h2 style="margin-top:16px">1. Quanti m² sono?</h2><div class="ip-card"><input class="ip-search" id="ipQ" inputmode="decimal" placeholder="m²" style="margin:0"></div><button class="ip-go" id="ipC">Controlla</button><div id="ipE"></div>`);
+   const B=box_();B.querySelector('#ipQ').focus();B.querySelector('#ipC').onclick=function(){if(this.dataset.d){step();return}const v=parseFloat(String(B.querySelector('#ipQ').value).replace(',','.'));const ok=isFinite(v)&&Math.abs(v-q)/q<=.05;if(ok)pts+=10;else err++;
+    this.dataset.d=1;this.textContent='Avanti →';B.querySelector('#ipE').innerHTML=`<div class="ip-exp"><b>${ok?'Giusto':'Sono '+String(q).replace('.',',')+' m²'}.</b> ${esc(sc.how(d))}</div>`}}
+  else if(ph===2)choice('2. Quanti giorni ci mettete, in due (8 ore al giorno)?',shuffle([...new Set([days,days*2,days+.5,days+1].map(x=>Math.round(x*2)/2))].slice(0,3)),days,v=>String(v).replace('.',',')+(v===1?' giorno':' giorni'),
+   `Ore stimate: ${String(Math.round(hrs*10)/10).replace('.',',')} (${String(R.lab.hs).replace('.',',')} h/m² specializzato${R.lab.hc?' + '+String(R.lab.hc).replace('.',',')+' h/m² comune':''} × ${String(R.q).replace('.',',')} m²). In due persone fanno 16 ore al giorno. Asciugature e attese sono a parte: nel frattempo la squadra va su un altro lavoro.`,10)
+  else if(ph===3)choice('3. Quanto spendi di materiale?',opts(mat,r5),mat,v=>eur(v),
+   `<ul style="margin:6px 0 0;padding-left:18px">${R.mats.map(m=>`<li>${esc(m.n)}: ${esc(m.lab)} a ${eur(m.p,m.p<10)}/${esc(m.um)} → ${eur(m.tot)}</li>`).join('')}${R.ex.filter(x=>x.tot>0).map(x=>`<li>${esc(x.n)} → ${eur(x.tot)}</li>`).join('')}</ul>`,10)
+  else if(ph===4){const lo=price*.3,hi=price*3,toV=x=>lo*Math.pow(hi/lo,x/1000),toX=v=>Math.round(Math.log(v/lo)/Math.log(hi/lo)*1000);
+   put(head+`<h2 style="margin-top:16px">4. Che prezzo dai al cliente?</h2><div class="ip-card ip-guess"><div class="sub">Tutto compreso, IVA esclusa</div><output id="ipO"></output><input type="range" min="0" max="1000" value="${toX(price*(.6+Math.random()*.8))}" id="ipR" aria-label="Il tuo prezzo"><div id="ipG"></div></div><button class="ip-go" id="ipC">Conferma</button>`);
+   const B=box_(),rr=B.querySelector('#ipR'),o=B.querySelector('#ipO'),upd=()=>{o.textContent=eur(r5(toV(+rr.value)))};rr.oninput=upd;upd();
+   B.querySelector('#ipC').onclick=function(){if(this.dataset.d){calls.push({d:today(),j:job.id,e:Math.round(this._e)});S.set('calls',calls);next(pts);return}
+    const g=r5(toV(+rr.value)),e=(g-price)/price*100,ae=Math.abs(e),pp=ae<=10?20:ae<=25?12:ae<=50?5:1;pts+=pp;this._e=e;this.dataset.d=1;this.textContent='Avanti →';rr.disabled=true;
+    B.querySelector('#ipG').innerHTML=`<div class="ip-meter"><i style="width:${Math.max(4,100-ae)}%"></i></div><p style="margin:10px 0 0"><b>Prezzo giusto circa ${eur(r5(price))}</b> (${eur(R.unit,1)}/m²) · tu ${e>0?'+':''}${Math.round(e)}%</p>
+    <div class="ip-row"><div>Materiali e consumi</div><div class="pr">${eur(R.mt+R.et)}</div></div><div class="ip-row"><div>Manodopera</div><div class="pr">${eur(R.lab.tot)}</div></div><div class="ip-row"><div>Spese generali ${G.sg}%</div><div class="pr">${eur(R.sg)}</div></div><div class="ip-row"><div>Utile ${G.ut}%</div><div class="pr">${eur(R.ut)}</div></div>
+    ${papa?`<p class="sub" style="margin:8px 0 0">📒 Nel listino di papà: <b>${papa.r?esc(papa.r):eur(papa.p,papa.p<10)} ${esc(papa.u)}</b> (${esc(papa.f)})${!papa.r&&/m²|mq/i.test(papa.u)?` → per ${String(q).replace('.',',')} m² circa ${eur(r5(papa.p*q))}`:''}.</p>`:''}
+    <p class="sub" style="margin:6px 0 0">Ore e consumi sono stime di partenza: correggile con papà in “Quanto costa un lavoro”.</p>`}}};
+ step()};
+const callFor=m=>{const L=window.IMPCH||[];if(!L.length)return null;const rel={2:['pitt','into','posap'],4:['posap','dem','mass','tram'],7:['facc','ripr','guaina'],9:['guaina'],10:['tram','into','cart','pitt'],11:['ripr','blocch']}[m]||[];
+ const pool=L.filter(c=>rel.includes(c.job));return shuffle(pool.length&&Math.random()<.7?pool:L)[0]};
+
 /* passo: metti in ordine (tocca le fasi nell'ordine giusto) */
 const orderStep=(lab,title,items,key)=>next=>{const it=items.slice(),pool=shuffle(it.map((t,j)=>j));let k=0,err=0;
  put(`<div class="ip-lab">${esc(lab)}</div><h1 class="ip-t">${esc(title)}</h1><p class="sub">Tocca le fasi nell’ordine in cui si fanno in cantiere.</p><ol class="ip-got"></ol><div class="ip-pool">${pool.map(j=>`<button data-j="${j}">${esc(it[j])}</button>`).join('')}</div><div id="ipE"></div>`);
@@ -499,7 +538,7 @@ function askMenu(){overlay('Domande');prog(0);let tab=ask.length?'mie':'sugg',op
 async function copyT(t,m){try{await navigator.clipboard.writeText(t);toastI(m)}catch(e){toastI('Copia non riuscita')}}
 
 /* ---------- sessione serale ---------- */
-function session(i){if(i<0){runSteps('Ripasso',[...reviewSteps(10),...docSteps(null,3),...flashSteps(6),...shuffle(MM.R).slice(0,3).map(r=>matStep(r,'Cosa compri?','R|'+r.id)),...guessSteps(3),...caseSteps(shuffle(Object.keys(D.C))[0])]);return}
+function session(i){if(i<0){runSteps('Ripasso',[...reviewSteps(10),...[callFor(),callFor()].filter(Boolean).map(c=>callStep(c,'Ripasso · Ti chiamano per un lavoro')),...docSteps(null,3),...flashSteps(6),...shuffle(MM.R).slice(0,3).map(r=>matStep(r,'Cosa compri?','R|'+r.id)),...guessSteps(3),...caseSteps(shuffle(Object.keys(D.C))[0])]);return}
  const l=D.L[i],lab=`Lezione ${posOf(i)}`;
  const mats=shuffle(MM.R.filter(r=>r.m===l.m)),pick=(mats.length?mats:shuffle(MM.R)).slice(0,2);
  const ctx={ok:[],skip:false},nq=l.quiz.length;
@@ -516,7 +555,7 @@ function session(i){if(i<0){runSteps('Ripasso',[...reviewSteps(10),...docSteps(n
  if(saved&&!session._go){overlay(lab);prog(saved.c/core.length);put(`<div class="ip-lab">${esc(lab)}</div><h1 class="ip-t">Riprendi da dove eri?</h1><div class="ip-card">Avevi fatto <b>${saved.c} passi su ${core.length}</b> di “${esc(l.t)}”. Riparti esattamente da lì, senza rifare quello che hai già fatto.</div><button class="ip-go" id="ipRes">Riprendi →</button><button class="ghost" id="ipNew">Ricomincia da capo</button>`);
   box_().querySelector('#ipRes').onclick=()=>{if(saved.ctx){ctx.ok=saved.ctx.ok||[];ctx.skip=!!saved.ctx.skip}run(core,{start:Math.min(saved.c,core.length-1),score:saved.score||0,off:0})};
   box_().querySelector('#ipNew').onclick=()=>{localStorage.removeItem('imp_res_L'+i);session._go=1;session(i);session._go=0};return}
- const head=[...reviewSteps(8),...flashSteps(4)];
+ const cs=callFor(l.m),head=[...reviewSteps(6),...(cs?[callStep(cs,lab+' · Ti chiamano per un lavoro')]:[]),...shuffle(A.M.filter(m=>m.n>=3)).slice(0,2).map((m,k)=>guessStep(paidP(m),k,2)),...flashSteps(3)];
  run([...head,...core],{off:head.length});
  function run(steps,o){runSteps(lab,steps,endL,Object.assign({key:'L'+i,ctx:()=>({ok:ctx.ok,skip:ctx.skip})},o))}
  function endL(score){
@@ -535,7 +574,7 @@ function caseMenu(){overlay('Sopralluogo');prog(0);put(`<div class="ip-lab">Sopr
 
 /* ---------- preventivo ---------- */
 function prevMenu(){overlay('Preventivo');prog(0);
- put(`<div class="ip-lab">Fai un preventivo</div><h1 class="ip-t">Scegli un modello</h1><p class="sub">Le voci sono scritte come le scrive papà, con prezzi di partenza ricavati dai suoi lavori. Cambia quantità e prezzi, poi copia il testo.</p>
+ put(`<div class="ip-lab">Fai un preventivo</div><h1 class="ip-t">Scegli un modello</h1><a class="ip-go" href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#2d2b3a;color:#fff;margin:6px 0 10px">📝 Per un cliente vero: apri Cantiere →</a><p class="sub">Qui ti alleni: le voci sono scritte come le scrive papà, con prezzi di partenza ricavati dai suoi lavori. Cambia quantità e prezzi, poi copia il testo.</p>
  <div class="card" style="margin-top:12px">${D.T.map(t=>`<button class="ip-ll" data-p="${t.id}"><span>${esc(t.n)}</span><em>${drafts[t.id]?'bozza salvata ›':'›'}</em></button>`).join('')}</div>`);
  box_().onclick=e=>{const b=e.target.closest('[data-p]');if(b){box_().onclick=null;editor(b.dataset.p)}}}
 function editor(id){const T=D.T.find(t=>t.id===id);let P=drafts[id]||{cli:'',ind:'',iva:10,acc:30,v:T.v.map(x=>({...x}))};
@@ -639,6 +678,7 @@ function magazzino(){overlay('Il magazzino di papà');prog(0);let tab='m',q='';
  const B=box_();B.querySelector('.ip-search').oninput=e=>{q=e.target.value;draw()};
  B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;B.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));draw()});draw()}
 
+if(window.IMPK)IMPK.ctx={overlay,put,box_,prog,esc,eur,S,toastI,addAsk,render,close};
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHomeCard()});
 }
