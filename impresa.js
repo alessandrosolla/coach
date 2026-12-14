@@ -251,8 +251,8 @@ function renderHomeCard(){const h=document.getElementById('impHome');if(!h)retur
 function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):null;
  root.innerHTML=`<div class="ip-h"><h1>Impresa</h1><span class="ip-chip">${window.ACT&&ACT.streak()?'🔥 '+ACT.streak()+' · ':''}${lv.n} · ${xp} pt</span></div>
  <p class="sub">Dal lunedì al venerdì, dalle 21:00 alle 21:45. Si impara a fare l’impresario sui conti, i clienti e i lavori veri di papà.</p>
- <a class="ip-go" href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;margin:12px 0 4px;background:#2d2b3a;color:#fff">📝 Nuovo preventivo vero →</a>
- <p class="sub" style="margin:0 0 12px;font-size:13px">Apre <b>Cantiere</b>: misure, voci con le frasi di papà, prezzi dal suo archivio, PDF. Funziona dentro Claude (app o claude.ai) con il tuo account. Se il pulsante non si apre: nell’app Claude apri <b>Cantiere</b> dall’elenco a sinistra (è fissato in alto), oppure <button class="ghost" id="ipCpC" style="display:inline;width:auto;min-height:0;padding:2px 8px;margin:0;font-size:13px">copia il link</button>.</p>
+ <button class="ip-go" data-t="pv" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;background:#2d2b3a;color:#fff;width:100%">📝 Nuovo preventivo →</button>
+ <p class="sub" style="margin:0 0 12px;font-size:13px">Come li fa papà: misure, voci con le sue frasi, prezzi del suo listino, PDF. Funziona su qualsiasi telefono. Con un iPhone aggiornato c’è anche <a href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener">Cantiere</a>, che scrive le voci da solo.</p>
  <div class="ip-hero"><div class="sc">${scene}</div><div class="tx">
  ${l?`<span class="ip-k">Lezione ${posOf(i)} di ${ORD.length} · ${esc(mod.t)}</span><h1 style="font-size:26px;margin-top:4px">${esc(l.t)}</h1>
  <ul class="ip-steps"><li>📞 Ti chiamano: misure, giorni, prezzo<span>5 min</span></li><li>Ripasso del giorno<span>6 min</span></li><li>Cosa sai già? e lezione${MM.LD[i]?' con il disegno':''}<span>20 min</span></li>${l.biz?'<li>Il compito con papà<span>15 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>':'<li>Cosa compri?<span>7 min</span></li><li>Sopralluogo<span>10 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>'}
@@ -286,7 +286,7 @@ const DOORS={a:['Allenati','Giochi da 5–10 minuti: scegli quello che ti va.',(
  <a class="ip-tool big" href="https://claude.ai/artifact/8gnSrNPrPCmGPkcDDU7z1D" rel="noopener" style="text-decoration:none;color:#fff">${ico('euro')}<div><b>I conti dell’impresa →</b><small>Quanto entra, quanto esce, quanto resta (pagina privata)</small></div></a>`],
  p:['Papà','Quello che si fa insieme a lui.',()=>`${tile('tasks','list','Compiti veri',curTask()?'Questa settimana: '+curTask().t:'Tutti fatti: continua con i prezzi','#e3f2e9','#4f8f70')}
  ${tile('ask','chat','Domande per papà',ask.filter(a=>!a.ok).length?ask.filter(a=>!a.ok).length+' da fare':(window.IMPM.AQ||[]).reduce((n,g)=>n+g.q.length,0)+' domande pronte','#ffeee9','#ff6b57')}
- ${tile('prev','doc','Allenati sul preventivo','Esercizio su modelli pronti. Per quello vero: “Nuovo preventivo vero” in cima','#efe9f6','#6b5a8e')}`]};
+ ${tile('prev','doc','Allenati sul preventivo','Esercizio su modelli pronti. Per quello vero: “Nuovo preventivo” in cima','#efe9f6','#6b5a8e')}`]};
 function door(k){const d=DOORS[k];overlay(d[0]);prog(0);put(`<div class="ip-lab">Impresa</div><h1 class="ip-t">${esc(d[0])}</h1><p class="sub">${esc(d[1])}</p><div class="ip-tools" style="margin-top:14px">${d[2]()}</div>`);
  box_().onclick=e=>{const b=e.target.closest('[data-t]');if(b)act(b.dataset.t)}}
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -337,6 +337,7 @@ function compiti(open){overlay('Compiti veri');prog(TK().filter(x=>tk[x.id]).len
    const first=!tk[x.id];tk[x.id]={d:today(),v:o};S.set('tk',tk);localStorage.removeItem('imp_tkd_'+x.id);if(first){gain(40);mark();toastI('Compito fatto · +40 punti')}list()}};
  if(open)detail(open);else list()}
 function act(t){const b={dataset:{t}};
+ if(t==='pv'){if(window.IMPV)IMPV.open();return}
  if(t==='tasks'){compiti();return}
  if(b.dataset.t==='weak'){const st=weakSteps(10);if(!st.length){toastI('Nessun punto debole: fai qualche lezione o gioco');return}runSteps('Punti deboli',st);return}
  if(b.dataset.t==='guess'){runSteps('Indovina il prezzo',guessSteps(10));return}
@@ -575,9 +576,9 @@ function caseMenu(){overlay('Sopralluogo');prog(0);put(`<div class="ip-lab">Sopr
 
 /* ---------- preventivo ---------- */
 function prevMenu(){overlay('Preventivo');prog(0);
- put(`<div class="ip-lab">Fai un preventivo</div><h1 class="ip-t">Scegli un modello</h1><a class="ip-go" href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#2d2b3a;color:#fff;margin:6px 0 10px">📝 Per un cliente vero: apri Cantiere →</a><p class="sub">Qui ti alleni: le voci sono scritte come le scrive papà, con prezzi di partenza ricavati dai suoi lavori. Cambia quantità e prezzi, poi copia il testo.</p>
+ put(`<div class="ip-lab">Fai un preventivo</div><h1 class="ip-t">Scegli un modello</h1><button class="ip-go" id="pvFromPrev" style="background:#2d2b3a;color:#fff;margin:6px 0 10px;width:100%">📝 Per un cliente vero: Nuovo preventivo →</button><p class="sub">Qui ti alleni: le voci sono scritte come le scrive papà, con prezzi di partenza ricavati dai suoi lavori. Cambia quantità e prezzi, poi copia il testo.</p>
  <div class="card" style="margin-top:12px">${D.T.map(t=>`<button class="ip-ll" data-p="${t.id}"><span>${esc(t.n)}</span><em>${drafts[t.id]?'bozza salvata ›':'›'}</em></button>`).join('')}</div>`);
- box_().onclick=e=>{const b=e.target.closest('[data-p]');if(b){box_().onclick=null;editor(b.dataset.p)}}}
+ box_().onclick=e=>{if(e.target.closest('#pvFromPrev')){close();act('pv');return}const b=e.target.closest('[data-p]');if(b){box_().onclick=null;editor(b.dataset.p)}}}
 function editor(id){const T=D.T.find(t=>t.id===id);let P=drafts[id]||{cli:'',ind:'',iva:10,acc:30,v:T.v.map(x=>({...x}))};
  const save=()=>{drafts[id]=P;S.set('drafts',drafts)};
  const tot=()=>P.v.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0);
@@ -680,6 +681,7 @@ function magazzino(){overlay('Il magazzino di papà');prog(0);let tab='m',q='';
  B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;B.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));draw()});draw()}
 
 if(window.IMPK)IMPK.ctx={overlay,put,box_,prog,esc,eur,S,toastI,addAsk,render,close};
+if(window.IMPV)IMPV.ctx={overlay,put,box_,prog,esc,eur,S,toastI,render,close};
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHomeCard()});
 }
