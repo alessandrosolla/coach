@@ -29,16 +29,16 @@ function style(){if(document.getElementById('pvStyle'))return;const s=document.c
 .pv-hit{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #e5dfd6;background:#fff;font:inherit;font-size:14px}.pv-hit small{display:block;color:#8a8698;margin-bottom:4px}
 /*vecchio*/.pv-sheet{background:#fff;color:#111;font-family:'Times New Roman',Times,serif;font-size:15px;line-height:1.45;padding:22px 18px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)}.pv-sheet .cli{text-align:right}.pv-sheet .imp{font-weight:700;margin-top:16px}.pv-sheet .v{display:flex;gap:10px;margin-top:8px}.pv-sheet .tot{text-align:right;font-weight:700;margin:6px 0 12px}
 .pv-todo{color:#d2452f;font-weight:800}
-.pv-a4{container-type:inline-size;position:relative;background:#fff;color:#111;font-family:'Times New Roman',Times,serif;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12);min-height:calc(min(100%,640px)*1.414);max-width:640px;margin:0 auto}
-.pv-a4 *{font-size:inherit}.pv-a4{font-size:2.26cqw}.pv-a4 .st{position:absolute;left:10.95%;top:6.73%;width:16.19%;border:1px solid #999}.pv-a4 .cl{position:absolute;left:57.1%;top:9.2%;font-size:1.26em;line-height:1.33}
+.pv-a4{position:relative;background:#fff;color:#111;font-family:'Times New Roman',Times,serif;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12);aspect-ratio:210/297;width:100%;max-width:640px;margin:0 auto;font-size:12px;overflow:hidden}.pv-a4.grow{aspect-ratio:auto}
+.pv-a4 p,.pv-a4 div,.pv-a4 span{font-size:inherit}.pv-a4 .st{position:absolute;left:10.95%;top:6.73%;width:16.19%;border:1px solid #999}.pv-a4 .cl{position:absolute;left:57.1%;top:9.2%;font-size:1.26em;line-height:1.33}
 .pv-a4 .im{position:absolute;left:9.5%;top:21.3%;font-size:.78em;line-height:1.5}.pv-a4 .bd{padding:46.5% 18.6% 12% 10%}.pv-a4 .og{margin:0 0 1.6em}.pv-a4 .tt{margin:0 0 1.7em 1.1em;font-size:.85em}
 .pv-a4 .v{display:flex;margin:0 0 1.6em}.pv-a4 .v span:first-child{width:2.4em;flex:none}.pv-a4 .v span:last-child{line-height:1.25}.pv-a4 .tot{text-align:right;margin:.4em -10% 3em 0}.pv-a4 .gar{margin-top:1em}`;document.head.appendChild(s)}
 const tabs=()=>`<div class="pv-tabs">${['1 Sopralluogo','2 Voci e prezzi','3 Foglio e PDF'].map((t,i)=>`<button data-st="${i}" class="${i===step?'on':''}">${t}</button>`).join('')}</div>`;
 function list(){P=null;load();C.put(`<div class="ip-lab">Impresa</div><h1 class="ip-t">Preventivi</h1><p class="sub">Come li fa papà: oggetto, voci numerate, totali, garanzie. Restano salvati su questo telefono.</p>
- <button class="ip-go" id="pvNew">+ Nuovo preventivo</button>
+ <button class="ip-go" id="pvNew">+ Nuovo preventivo</button><button class="ip-go sec" id="pvEx" style="margin-top:8px">📄 Guarda un esempio già fatto</button>
  ${L.length?L.map(p=>`<button class="ip-pt" data-o="${esc(p.id)}"><b>${esc(p.cliente||'Senza nome')}</b><small>${esc(p.indirizzo||'')} · ${esc((p.agg||'').slice(0,10).split('-').reverse().join('/'))}${tot(p)?' · € '+e2(tot(p)):''}</small></button>`).join(''):'<div class="ip-card" style="font-size:15px">Ancora nessun preventivo. Al prossimo sopralluogo tocca “Nuovo preventivo”.</div>'}
  <details class="ip-card" style="font-size:15px;margin-top:14px"><summary><b>Intestazione</b></summary><div class="pv-f"><label for="pvIn">Nome dell’impresa</label><input id="pvIn" value="${esc(IMP().nome)}"><label for="pvIt">Telefono</label><input id="pvIt" value="${esc(IMP().tel)}"></div><button class="ip-go sec" id="pvImp" style="margin-top:10px">Salva intestazione</button></details>`);
- const B=C.box_();B.querySelector('#pvNew').onclick=()=>{P=blank();step=0;save();draw()};
+ const B=C.box_();B.querySelector('#pvNew').onclick=()=>{P=blank();step=0;save();draw()};B.querySelector('#pvEx').onclick=esempio;
  B.querySelector('#pvImp').onclick=()=>{C.S.set('pvImp',{nome:B.querySelector('#pvIn').value,tel:B.querySelector('#pvIt').value});C.toastI('Intestazione salvata')};
  B.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{P=JSON.parse(JSON.stringify(L.find(x=>x.id===b.dataset.o)));step=P.gruppi.length?1:0;draw()})}
 function head(){return `<button class="ip-mini" id="pvBack">‹ Preventivi</button><h1 class="ip-t" style="margin-bottom:0">${esc(P.cliente||'Nuovo preventivo')}</h1>${tabs()}`}
@@ -74,20 +74,33 @@ const KW={pitt:['tinteggiatura','pittura','lavabile','ritinteggiare','dipingere'
 const LAV=()=>((window.IMPD||{}).P||[]).filter(p=>!['Materiali','Manodopera'].includes(p.c));
 const anno=f=>{const m=String(f||'').match(/20\d\d/g);return m?Math.max(...m.map(Number)):0};
 const unitOf=p=>/\/m²/.test(p.u)?'al m²':/€\/m$/.test(p.u)?'al metro':/a corpo/.test(p.u)?'a corpo':'cad';
-function frasePapa(p){const ws=(KW[p.id]||words(p.v)).map(w=>w.toLowerCase());const nm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');let best=null;
- (window.IMPF||[]).forEach(f=>f.v.forEach(v=>{const t=nm(v);const hit=ws.filter(w=>t.includes(nm(w))).length;if(!hit)return;const s=hit*10+(f.a-2019)-(v.length>420?5:0);if(hit>=Math.min(2,ws.length)&&(!best||s>best.s))best={s,v,a:f.a}}));return best}
+const REQ={pitt:[[/tinteggiatur/],[/pareti|soffitt/]],pittapp:[[/tinteggiatur/],[/ripristin/]],guaina:[[/guaina|impermeabilizzazion/]],guainap:[[/guaina|impermeabilizzazion/]],guainad:[[/demoli|rimozi/],[/guaina/]],
+ into:[[/intonac/]],intest:[[/intonac/],[/estern|facciat|prospett/]],tram:[[/tramezz/]],demot:[[/demoli/],[/tramezz/]],rimriv:[[/demoli|rimozi/],[/rivestiment/]],
+ cart:[[/cartongess/],[/controsoffit|controssofit/]],posap:[[/posa|messa in opera/],[/paviment/],[/gres|ceramic|piastrell|colla/]],batt:[[/battiscopa/]],parq:[[/parquet/]],fiss:[[/fissativ|aggrappant/]],quarzo:[[/quarzo/]],facc:[[/facciat|prospett/],[/quarzo|pittura|tinteggiatur/]],
+ pont:[[/ponteggio/]],pontc:[[/ponteggio/]],blocch:[[/blocchett/]],scuci:[[/scuci|lesion/]],tubo:[[/tubazion|tubo/]],canala:[[/canalin/]],terr:[[/terrazz/],[/paviment|gres/]],rampa:[[/rampa/]],
+ massb:[[/massett/]],posab:[[/posa|messa in opera/],[/piastrell|ceramic|gres/],[/rivestiment/]],sanit:[[/sanitari/]],doccia:[[/doccia/]],tracce:[[/tracc/]],tegole:[[/tegol/]],colonna:[[/colonna/]],sicur:[[/sicurezza/]],infissi:[[/infiss/],[/rimozi|smontaggi|demoli/]],marmo:[[/marmo/]]};
+const PIN={pont:/per il tempo necessario.*ponteggio occorrente.*e\.?d\.?p/,pontc:/per il tempo necessario.*ponteggio occorrente.*e\.?d\.?p/};
+const NOT={intest:/demoli|rimozi/,into:/demoli|rimozi|cornicion|estern|prospett|facciat|pittura/,tram:/demoli|rimozi/,posap:/demoli|rimozi/,pitt:/estern|facciat|prospett|quarzo/,guaina:/demoli|rimozi/,guainap:/demoli|rimozi/,batt:/demoli|rimozi/,cart:/demoli|rimozi/,posab:/cartongess/,massb:/paviment/};
+function frasePapa(p){const R=REQ[p.id];if(!R)return null;const nm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');let best=null;
+ if(PIN[p.id]){(window.IMPF||[]).forEach(f=>f.v.forEach(v=>{if(PIN[p.id].test(nm(v))&&!/€/.test(v)&&(!best||f.a>best.a))best={s:0,v,a:f.a}}));if(best)return best}
+ (window.IMPF||[]).forEach(f=>f.v.forEach(v=>{const t=nm(v);const h=t.slice(0,150);if(!R.every(g=>g.some(re=>re.test(h))))return;if(NOT[p.id]&&NOT[p.id].test(t))return;if(v.length<30||v.length>520||/€/.test(v))return;const pos=R.reduce((a,g)=>a+Math.min(...g.map(re=>{const m=h.search(re);return m<0?150:m})),0),s=(f.a-2019)*3-pos/8-Math.abs(v.length-200)/80;if(!best||s>best.s)best={s,v,a:f.a}}));return best}
 function parseLav(txt){const t=String(txt||'').toLowerCase();const qm=t.match(/(\d+(?:[.,]\d+)?)/);const q=qm?parseFloat(qm[1].replace(',','.')):NaN;const ws=words(t).concat((t.match(/[a-zà-ù]{3,}/g)||[]));
  const nm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  const R=LAV().map(p=>{const k=[...(KW[p.id]||[]),...words(p.v)].map(nm);let s=0;ws.forEach(w=>{const W=nm(w);if(W.length<4)return;if(k.some(x=>x.startsWith(W.slice(0,6))||W.startsWith(x.slice(0,6))))s+=1});if(s){const k0=nm((KW[p.id]||[''])[0]);if(ws.some(w=>{const W=nm(w);return W.length>=4&&(k0.startsWith(W.slice(0,6))||W.startsWith(k0.slice(0,6)))}))s+=2;const u=unitOf(p);if(isFinite(q)){if(u==='a corpo')s-=1.5;else s+=1.5}
   if(p.id==='guainap'&&isFinite(q)&&q>=15)s-=1.2;if(p.id==='guaina'&&isFinite(q)&&q<15)s-=1.2}
   return{p,s:s?s+anno(p.f)/1e4:0}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);return{q,R}}
 function addLav(p,q){const u=unitOf(p),fr=frasePapa(p),y=anno(p.f),old=y&&y<=2020;
- const voce=fr?fr.v:('Fornitura e messa in opera: '+p.v.charAt(0).toLowerCase()+p.v.slice(1)+'.');
+ const pv0=p.v.replace(/\s*\(([^)]*)\)/g,', $1').replace(/\s*—\s*/g,', ').trim(),voce=fr?fr.v:(/^(Demolizione|Rimozione|Posa|Ripristino|Sostituzione|Montaggio|Ricerca|Apertura|Puntellamento|Risanamento|Ristrutturazione|Oneri)/.test(pv0)?pv0:'Fornitura e messa in opera di '+pv0.charAt(0).toLowerCase()+pv0.slice(1))+(/[.]$/.test(pv0)?'':' .');
  const g={tit:p.v.split(/[(,—:]/)[0].trim(),voci:[voce],prezzo:'',u:'a corpo',q:'',fonte:''};
  if(u==='cad'){const n=isFinite(q)&&q>0?q:1;g.prezzo=String(Math.round(p.p*n*100)/100).replace('.',',');g.fonte=`Listino di papà: ${p.p} ${p.u} × ${n} (${p.f})`}
  else{g.u=u;g.prezzo=String(p.p).replace('.',',');if(u!=='a corpo'&&isFinite(q))g.q=String(q).replace('.',',');g.fonte=`Prezzo: listino di papà ${p.p} ${p.u} (${p.f})${p.r?' · di solito '+p.r:''}`}
  g.fonte+=(fr?` · frase da un suo preventivo del ${fr.a}`:' · frase da sistemare: nessun suo preventivo simile')+(old?' · ⚠️ prezzo del '+y+': chiedi a papà se vale ancora':'');
  P.gruppi.push(g);save()}
+/* ---- esempio completo, fatto con le stesse funzioni automatiche (prezzi ipotetici dal listino) ---- */
+function esempio(){P={id:'esempio',cliente:'ESEMPIO - Sig. Mario Rossi',indirizzo:'Via Roma 1, Cagliari',oggetto:'',stanze:[{n:'Soggiorno',l:'5',w:'4',h:'2,70',ap:'3,5'},{n:'Bagno',l:'2,50',w:'2',h:'2,70',ap:'1,6'}],gruppi:[],iva:true,gar:false,creato:oggi()};
+ const m=n=>misOf(P.stanze.find(r=>r.n===n)),L2=id=>LAV().find(x=>x.id===id),r1=v=>Math.round(v*10)/10;
+ [['demot',4.2],['rimriv',r1(m('Bagno').par)],['tram',r1(3.5*2.7-0.8*2.1)],['pitt',r1(m('Soggiorno').par+m('Soggiorno').sof)],['batt',r1(m('Soggiorno').per)]].forEach(([id,q])=>{const p=L2(id);if(p)addLav(p,q)});
+ const s=L2('sicur');if(s)addLav(s,NaN);step=2;draw();C.toastI('Esempio con prezzi del listino: modificalo come vuoi')}
 function voci(){const miss=P.gruppi.filter(g=>!isFinite(nIt(g.prezzo))).length,ML=misList();
  C.put(head()+`${P.gruppi.length?`<div class="ip-card" style="font-size:16px"><b>Totale: € ${e2(tot(P))}</b>${P.iva?' + IVA':''}${miss?` · <span class="pv-todo">${miss} prezz${miss===1?'o':'i'} da decidere con papà</span>`:''}</div>`:''}
  <div class="ip-card" style="font-size:15px;border:2px solid #e39b2d"><b>⚡ Aggiungi una lavorazione</b><p class="sub" style="margin:4px 0 0">Scrivi il lavoro e la quantità, come lo diresti: “tinteggiatura 80”, “guaina 45 m2”, “tramezzo 12”. Frase e prezzo arrivano dai documenti più recenti di papà.</p>
@@ -144,7 +157,8 @@ function foglio(){const I=IMP(),miss=P.gruppi.filter(g=>!isFinite(nIt(g.prezzo))
  <div class="ip-card pv-f" style="font-size:15px"><label style="margin:0;font-weight:600"><input type="checkbox" id="pvIva" ${P.iva?'checked':''} style="width:auto;min-height:0"> Scrivi “+IVA” accanto ai prezzi</label><label style="margin:8px 0 0;font-weight:600"><input type="checkbox" id="pvGar" ${P.gar?'checked':''} style="width:auto;min-height:0"> Aggiungi in fondo la frase sulle garanzie</label>${miss?`<p class="pv-todo" style="margin:8px 0 0">${miss} prezz${miss===1?'o':'i'} senza prezzo: sul foglio non compare il loro totale (come quando papà lo mette nel totale dopo). Se non è così, scrivi il prezzo.</p>`:''}</div>
  <button class="ip-go" id="pvPdf" style="margin-top:12px">Scarica il PDF</button><button class="ip-go sec" id="pvCp" style="margin-top:8px">Copia il testo (WhatsApp, email)</button><textarea id="pvT" class="ip-search" style="display:none;min-height:160px;margin-top:8px"></textarea>
  <button class="ghost" id="pvDel" style="margin-top:16px;color:#d2452f">Elimina questo preventivo</button>`);
- const B=C.box_();B.querySelector('#pvIva').onchange=e=>{P.iva=e.target.checked;save();draw()};B.querySelector('#pvGar').onchange=e=>{P.gar=e.target.checked;save();draw()};
+ const B=C.box_(),sh=B.querySelector('.pv-a4'),lw=[0],fit=()=>{if(!sh.isConnected||sh.clientWidth===lw[0])return;lw[0]=sh.clientWidth;sh.style.fontSize=(sh.clientWidth*.0226)+'px';sh.classList.toggle('grow',sh.scrollHeight>sh.clientHeight+2)};fit();try{new ResizeObserver(fit).observe(sh)}catch(e){window.addEventListener('resize',fit)}
+ B.querySelector('#pvIva').onchange=e=>{P.iva=e.target.checked;save();draw()};B.querySelector('#pvGar').onchange=e=>{P.gar=e.target.checked;save();draw()};
  B.querySelector('#pvCp').onclick=async function(){const t=testo();let ok=false;try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,r)=>setTimeout(r,1500))]);ok=true}catch(e){}if(!ok){const ta=B.querySelector('#pvT');ta.style.display='block';ta.value=t;ta.select()}this.textContent=ok?'✅ Testo copiato':'Seleziona il testo qui sotto e copialo'};
  B.querySelector('#pvPdf').onclick=pdf;
  B.querySelector('#pvDel').onclick=function(){if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Tocca di nuovo per eliminarlo davvero';return}L=L.filter(x=>x.id!==P.id);C.S.set('pv',L);C.toastI('Preventivo eliminato');list()}}
