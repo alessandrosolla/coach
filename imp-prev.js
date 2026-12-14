@@ -11,15 +11,13 @@ const nIt=v=>{v=String(v??'').trim().replace(/\s|€/g,'');if(!v)return NaN;if(v
 const f2=v=>isFinite(v)?v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}):'–';
 const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const load=()=>{L=C.S.get('pv',[])||[]};const save=()=>{if(!P)return;P.agg=new Date().toISOString();const i=L.findIndex(x=>x.id===P.id);if(i>=0)L[i]=P;else L.unshift(P);C.S.set('pv',L)};
-const IMP=()=>Object.assign({nome:'IMPRESA SOLLA SAS',tel:'TEL. 3454878320'},C.S.get('pvImp',{})||{});
-const blank=()=>({id:'v'+Date.now().toString(36),cliente:'',indirizzo:'',oggetto:OGG[1],stanze:[],gruppi:[],iva:true,creato:oggi()});
+const IMP=()=>Object.assign({nome:'IMPRESA SOLLA SAS',tel:'TEL. 345 4878320'},C.S.get('pvImp',{})||{});
+const blank=()=>({id:'v'+Date.now().toString(36),cliente:'',indirizzo:'',oggetto:'',stanze:[],gruppi:[],iva:true,creato:oggi()});
 const misOf=r=>{const l=nIt(r.l),w=nIt(r.w),h=nIt(r.h),ap=nIt(r.ap)||0;const pav=l*w,per=2*(l+w),par=isFinite(h)?per*h-ap:NaN;return{pav,per,par,sof:pav}};
 const misLine=m=>isFinite(m.pav)?`Pavimento <b>${f2(m.pav)} m²</b> · perimetro ${f2(m.per)} m${isFinite(m.par)?` · pareti <b>${f2(m.par)} m²</b> · soffitto ${f2(m.sof)} m²`:''}`:'Scrivi lunghezza e larghezza';
 const misList=()=>{const o=[];(P.stanze||[]).forEach(r=>{const m=misOf(r),n=r.n||'Ambiente';if(isFinite(m.pav))o.push([m.pav,n+' pavimento','m²'],[m.per,n+' perimetro','m']);if(isFinite(m.par))o.push([m.par,n+' pareti','m²'],[m.sof,n+' soffitto','m²'])});return o};
 const tg=g=>{const p=nIt(g.prezzo);if(!isFinite(p))return 0;if(g.u==='a corpo')return p;const q=nIt(g.q);return isFinite(q)?p*q:0};
 const tot=p=>(p.gruppi||[]).reduce((a,g)=>a+tg(g),0);
-const riga=g=>{const p=nIt(g.prezzo),iva=P.iva?' + IVA':'',t=g.tit?g.tit+'   ':'';if(!isFinite(p))return t+'A corpo € ..........';if(g.u==='a corpo')return `${t}A corpo € ${e2(p)}${iva}`;
- return `${t}${g.u==='al m²'?'Mq':'Ml'} ${String(g.q||'...').replace('.',',')} x € ${e2(p)}   TOT € ${tg(g)?e2(tg(g)):'..........'}${iva}`};
 function style(){if(document.getElementById('pvStyle'))return;const s=document.createElement('style');s.id='pvStyle';s.textContent=`
 .pv-tabs{display:flex;gap:6px;margin:10px 0 14px}.pv-tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line,#e5dfd6);background:#fff;font:inherit;font-weight:800;font-size:14px}.pv-tabs button.on{background:#2d2b3a;color:#fff;border-color:#2d2b3a}
 .pv-f label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}.pv-f input,.pv-f select,.pv-f textarea{width:100%;box-sizing:border-box;min-height:46px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line,#e5dfd6);border-radius:12px;background:#fff}.pv-f textarea{min-height:90px}
@@ -29,8 +27,12 @@ function style(){if(document.getElementById('pvStyle'))return;const s=document.c
 .pv-p{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.pv-p input,.pv-p select{min-height:44px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line,#e5dfd6);border-radius:10px;width:100%;box-sizing:border-box}
 .pv-chip{display:inline-block;margin:6px 6px 0 0;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid #e5dfd6;background:#fff;font:inherit;font-size:14px}
 .pv-hit{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #e5dfd6;background:#fff;font:inherit;font-size:14px}.pv-hit small{display:block;color:#8a8698;margin-bottom:4px}
-.pv-sheet{background:#fff;color:#111;font-family:'Times New Roman',Times,serif;font-size:15px;line-height:1.45;padding:22px 18px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)}.pv-sheet .cli{text-align:right}.pv-sheet .imp{font-weight:700;margin-top:16px}.pv-sheet .v{display:flex;gap:10px;margin-top:8px}.pv-sheet .tot{text-align:right;font-weight:700;margin:6px 0 12px}
-.pv-todo{color:#d2452f;font-weight:800}`;document.head.appendChild(s)}
+/*vecchio*/.pv-sheet{background:#fff;color:#111;font-family:'Times New Roman',Times,serif;font-size:15px;line-height:1.45;padding:22px 18px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)}.pv-sheet .cli{text-align:right}.pv-sheet .imp{font-weight:700;margin-top:16px}.pv-sheet .v{display:flex;gap:10px;margin-top:8px}.pv-sheet .tot{text-align:right;font-weight:700;margin:6px 0 12px}
+.pv-todo{color:#d2452f;font-weight:800}
+.pv-a4{container-type:inline-size;position:relative;background:#fff;color:#111;font-family:'Times New Roman',Times,serif;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12);min-height:calc(min(100%,640px)*1.414);max-width:640px;margin:0 auto}
+.pv-a4 *{font-size:inherit}.pv-a4{font-size:2.26cqw}.pv-a4 .st{position:absolute;left:10.95%;top:6.73%;width:16.19%;border:1px solid #999}.pv-a4 .cl{position:absolute;left:57.1%;top:9.2%;font-size:1.26em;line-height:1.33}
+.pv-a4 .im{position:absolute;left:9.5%;top:21.3%;font-size:.78em;line-height:1.5}.pv-a4 .bd{padding:46.5% 18.6% 12% 10%}.pv-a4 .og{margin:0 0 1.6em}.pv-a4 .tt{margin:0 0 1.7em 1.1em;font-size:.85em}
+.pv-a4 .v{display:flex;margin:0 0 1.6em}.pv-a4 .v span:first-child{width:2.4em;flex:none}.pv-a4 .v span:last-child{line-height:1.25}.pv-a4 .tot{text-align:right;margin:.4em -10% 3em 0}.pv-a4 .gar{margin-top:1em}`;document.head.appendChild(s)}
 const tabs=()=>`<div class="pv-tabs">${['1 Sopralluogo','2 Voci e prezzi','3 Foglio e PDF'].map((t,i)=>`<button data-st="${i}" class="${i===step?'on':''}">${t}</button>`).join('')}</div>`;
 function list(){P=null;load();C.put(`<div class="ip-lab">Impresa</div><h1 class="ip-t">Preventivi</h1><p class="sub">Come li fa papà: oggetto, voci numerate, totali, garanzie. Restano salvati su questo telefono.</p>
  <button class="ip-go" id="pvNew">+ Nuovo preventivo</button>
@@ -43,7 +45,7 @@ function head(){return `<button class="ip-mini" id="pvBack">‹ Preventivi</butt
 function draw(){C.prog((step+1)/3);[sop,voci,foglio][step]();const B=C.box_();B.querySelector('#pvBack').onclick=list;B.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{step=+b.dataset.st;draw();C.box_().closest('.ip-body').scrollTop=0})}
 function sop(){const R=P.stanze;
  C.put(head()+`<div class="ip-card pv-f" style="font-size:16px"><label for="pvC" style="margin-top:0">Cliente</label><input id="pvC" value="${esc(P.cliente)}" placeholder="Sig. … / Condominio …"><label for="pvA">Indirizzo del lavoro</label><input id="pvA" value="${esc(P.indirizzo)}" placeholder="Via …, Cagliari">
- <label for="pvO">Oggetto</label><select id="pvO">${[...new Set([P.oggetto,...OGG])].map(o=>`<option ${o===P.oggetto?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+ <label for="pvO">Oggetto</label><select id="pvO"><option value="" ${!P.oggetto?'selected':''}>Nessun oggetto (come nei preventivi 2026)</option>${[...new Set([P.oggetto,...OGG])].filter(Boolean).map(o=>`<option ${o===P.oggetto?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
  <div class="ip-card" style="font-size:15px"><b>📏 Misure</b><p class="sub" style="margin:4px 0 0">In metri, con la virgola (2,50). Balcone o terrazza: altezza vuota. Aperture = m² di porte e finestre da togliere dalle pareti.</p>
  ${R.map((r,i)=>`<div class="pv-mis"><input data-r="${i}" data-m="n" placeholder="Bagno" value="${esc(r.n||'')}" aria-label="Nome stanza"><span>lunghezza</span><span>larghezza</span><span>altezza</span><span>aperture</span><span></span>
  ${['l','w','h','ap'].map(k=>`<input data-r="${i}" data-m="${k}" inputmode="decimal" value="${esc(r[k]||'')}" aria-label="${k}">`).join('')}<button class="pv-x" data-del="${i}" aria-label="Togli">✕</button><small id="pvM${i}">${misLine(misOf(r))}</small></div>`).join('')}
@@ -81,7 +83,7 @@ function parseLav(txt){const t=String(txt||'').toLowerCase();const qm=t.match(/(
   return{p,s:s?s+anno(p.f)/1e4:0}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);return{q,R}}
 function addLav(p,q){const u=unitOf(p),fr=frasePapa(p),y=anno(p.f),old=y&&y<=2020;
  const voce=fr?fr.v:('Fornitura e messa in opera: '+p.v.charAt(0).toLowerCase()+p.v.slice(1)+'.');
- const g={tit:'',voci:[voce],prezzo:'',u:'a corpo',q:'',fonte:''};
+ const g={tit:p.v.split(/[(,—:]/)[0].trim(),voci:[voce],prezzo:'',u:'a corpo',q:'',fonte:''};
  if(u==='cad'){const n=isFinite(q)&&q>0?q:1;g.prezzo=String(Math.round(p.p*n*100)/100).replace('.',',');g.fonte=`Listino di papà: ${p.p} ${p.u} × ${n} (${p.f})`}
  else{g.u=u;g.prezzo=String(p.p).replace('.',',');if(u!=='a corpo'&&isFinite(q))g.q=String(q).replace('.',',');g.fonte=`Prezzo: listino di papà ${p.p} ${p.u} (${p.f})${p.r?' · di solito '+p.r:''}`}
  g.fonte+=(fr?` · frase da un suo preventivo del ${fr.a}`:' · frase da sistemare: nessun suo preventivo simile')+(old?' · ⚠️ prezzo del '+y+': chiedi a papà se vale ancora':'');
@@ -92,7 +94,7 @@ function voci(){const miss=P.gruppi.filter(g=>!isFinite(nIt(g.prezzo))).length,M
  <div class="pv-f"><input id="pvL" placeholder="es. tinteggiatura 80" autocomplete="off"></div><div id="pvLR"></div>
  <details style="margin-top:10px"><summary><b>Oppure scegli dall’elenco</b></summary><div id="pvLE">${[...new Set(LAV().map(p=>p.c))].map(c=>`<p class="sub" style="margin:10px 0 2px;font-weight:800">${esc(c)}</p>`+LAV().filter(p=>p.c===c).map(p=>`<button class="pv-chip" data-lp="${esc(p.id)}">${esc(p.v.split(/[(,—]/)[0].trim())}</button>`).join('')).join('')}</div></details></div>
  <div class="pv-f"><label for="pvQ">Cerca nelle frasi e nel listino di papà</label><input id="pvQ" type="search" placeholder="es. guaina, piatto doccia, tinteggiatura, massetto…"></div><div id="pvH"></div>
- <div id="pvG">${P.gruppi.map((g,gi)=>{let n0=0;for(let k=0;k<gi;k++)n0+=P.gruppi[k].voci.length;return `<div class="pv-g"><div class="pv-f"><label style="margin-top:0">Titolo del totale (facoltativo)</label><input data-g="${gi}" data-k="tit" value="${esc(g.tit||'')}" placeholder="es. Tot. dei lavori del bagno"></div>
+ <div id="pvG">${P.gruppi.map((g,gi)=>{let n0=0;for(let k=0;k<gi;k++)n0+=P.gruppi[k].voci.length;return `<div class="pv-g"><div class="pv-f"><label style="margin-top:0">Titolo della sezione (es. PONTEGGIO INTERNO, RIFACIMENTO DEL TETTO)</label><input data-g="${gi}" data-k="tit" value="${esc(g.tit||'')}" placeholder="es. RIFACIMENTO DEL TETTO"></div>
   ${g.voci.map((v,vi)=>`<div class="pv-v"><b>(${n0+vi+1})</b><textarea data-g="${gi}" data-v="${vi}" aria-label="Voce">${esc(v)}</textarea><button class="pv-x" data-dv="${gi}:${vi}" aria-label="Togli voce">✕</button></div>`).join('')}
   <button class="pv-chip" data-av="${gi}">+ Voce</button>
   <div class="pv-p"><input data-g="${gi}" data-k="prezzo" inputmode="decimal" placeholder="Prezzo €" value="${esc(g.prezzo??'')}" aria-label="Prezzo"><select data-g="${gi}" data-k="u" aria-label="Unità">${['a corpo','al m²','al metro'].map(u=>`<option ${u===g.u?'selected':''}>${u}</option>`).join('')}</select><input data-g="${gi}" data-k="q" inputmode="decimal" placeholder="Quantità" value="${esc(g.q??'')}" ${g.u==='a corpo'?'disabled':''} aria-label="Quantità"></div>
@@ -128,26 +130,37 @@ function voci(){const miss=P.gruppi.filter(g=>!isFinite(nIt(g.prezzo))).length,M
   else if(t.dataset.uq!=null){P.gruppi[+t.dataset.uq].q=String(t.dataset.q).replace('.',',');re()}};
  B.querySelector('#pvAddG').onclick=()=>{P.gruppi.push({tit:'',voci:[''],prezzo:'',u:'a corpo',q:'',fonte:''});save();draw()};
  B.querySelector('#pvGo').onclick=()=>{step=2;draw();C.box_().closest('.ip-body').scrollTop=0}}
-const testo=()=>{const I=IMP();let n=0;return [P.cliente,P.indirizzo,'',I.nome,I.tel,'','Oggetto: '+P.oggetto,'',...P.gruppi.flatMap(g=>[...g.voci.map(v=>`(${++n}) ${v}`),riga(g),'']),GAR].join('\n')};
+/* ---- foglio e PDF identici a quelli di papà (misure prese dai suoi PDF 2026) ---- */
+const nP=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const qP=v=>{const n=nIt(v);return isFinite(n)?String(Math.round(n*100)/100).replace('.',','):'...'};
+const riga=g=>{const p=nIt(g.prezzo),iva=P.iva?' +IVA':'';if(!isFinite(p))return 'A CORPO  €  ..........'+iva;if(g.u==='a corpo')return `A CORPO  €  ${nP(p)}${iva}`;
+ return `${g.u==='al m²'?'mq.':'ml.'} ${qP(g.q)} x ${nP(p)}   €  ${tg(g)?nP(tg(g)):'..........'}${iva}`};
+const cliLines=()=>[P.cliente,...String(P.indirizzo||'').split(',').map(s=>s.trim())].filter(Boolean);
+const titP=t=>{t=String(t||'').trim().toUpperCase();return t?(/[.\-]$/.test(t)?t:t+' .'):''};
+const testo=()=>{const I=IMP();let n=0;return [...cliLines(),'',I.nome,I.tel,'',...(P.oggetto?['OGGETTO : '+P.oggetto,'']:[]),...P.gruppi.flatMap(g=>[...(g.tit?[titP(g.tit),'']:[]),...g.voci.map(v=>`(${++n})  ${v}`),...(isFinite(nIt(g.prezzo))?['',riga(g)]:[]),'']),...(P.gar?[GAR]:[])].join('\n')};
 function foglio(){const I=IMP(),miss=P.gruppi.filter(g=>!isFinite(nIt(g.prezzo))).length;let n=0;
- C.put(head()+`<div class="pv-sheet"><div class="cli">${esc(P.cliente)}<br>${esc(P.indirizzo)}</div><div class="imp">${esc(I.nome)}</div><div>${esc(I.tel)}</div><p style="margin-top:16px"><b>Oggetto:</b> ${esc(P.oggetto)}</p>
- ${P.gruppi.map(g=>g.voci.map(v=>`<div class="v"><span>(${++n})</span><span>${esc(v)}</span></div>`).join('')+`<div class="tot">${esc(riga(g))}</div>`).join('')}<p style="margin-top:18px">${esc(GAR)}</p></div>
- <div class="ip-card pv-f" style="font-size:15px"><label style="margin:0;font-weight:600"><input type="checkbox" id="pvIva" ${P.iva?'checked':''} style="width:auto;min-height:0"> Scrivi “+ IVA” accanto ai prezzi</label>${miss?`<p class="pv-todo" style="margin:8px 0 0">${miss} prezz${miss===1?'o':'i'} da decidere con papà: restano i puntini.</p>`:''}</div>
+ C.put(head()+`<div class="pv-a4"><img src="stemma.jpg" alt="Stemma" class="st"><div class="cl">${cliLines().map(esc).join('<br>')}</div><div class="im">${esc(I.nome)}<br>${esc(I.tel)}</div>
+ <div class="bd">${P.oggetto?`<p class="og">OGGETTO : ${esc(P.oggetto)}</p>`:''}${P.gruppi.map(g=>(g.tit?`<p class="tt">${esc(titP(g.tit))}</p>`:'')+g.voci.map(v=>`<div class="v"><span>(${++n})</span><span>${esc(v)}</span></div>`).join('')+(isFinite(nIt(g.prezzo))?`<p class="tot">${esc(riga(g))}</p>`:'<p style="margin:0 0 1.4em"></p>')).join('')}${P.gar?`<p class="gar">${esc(GAR)}</p>`:''}</div></div>
+ <div class="ip-card pv-f" style="font-size:15px"><label style="margin:0;font-weight:600"><input type="checkbox" id="pvIva" ${P.iva?'checked':''} style="width:auto;min-height:0"> Scrivi “+IVA” accanto ai prezzi</label><label style="margin:8px 0 0;font-weight:600"><input type="checkbox" id="pvGar" ${P.gar?'checked':''} style="width:auto;min-height:0"> Aggiungi in fondo la frase sulle garanzie</label>${miss?`<p class="pv-todo" style="margin:8px 0 0">${miss} prezz${miss===1?'o':'i'} senza prezzo: sul foglio non compare il loro totale (come quando papà lo mette nel totale dopo). Se non è così, scrivi il prezzo.</p>`:''}</div>
  <button class="ip-go" id="pvPdf" style="margin-top:12px">Scarica il PDF</button><button class="ip-go sec" id="pvCp" style="margin-top:8px">Copia il testo (WhatsApp, email)</button><textarea id="pvT" class="ip-search" style="display:none;min-height:160px;margin-top:8px"></textarea>
  <button class="ghost" id="pvDel" style="margin-top:16px;color:#d2452f">Elimina questo preventivo</button>`);
- const B=C.box_();B.querySelector('#pvIva').onchange=e=>{P.iva=e.target.checked;save();draw()};
+ const B=C.box_();B.querySelector('#pvIva').onchange=e=>{P.iva=e.target.checked;save();draw()};B.querySelector('#pvGar').onchange=e=>{P.gar=e.target.checked;save();draw()};
  B.querySelector('#pvCp').onclick=async function(){const t=testo();let ok=false;try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,r)=>setTimeout(r,1500))]);ok=true}catch(e){}if(!ok){const ta=B.querySelector('#pvT');ta.style.display='block';ta.value=t;ta.select()}this.textContent=ok?'✅ Testo copiato':'Seleziona il testo qui sotto e copialo'};
  B.querySelector('#pvPdf').onclick=pdf;
  B.querySelector('#pvDel').onclick=function(){if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Tocca di nuovo per eliminarlo davvero';return}L=L.filter(x=>x.id!==P.id);C.S.set('pv',L);C.toastI('Preventivo eliminato');list()}}
 function jspdf(){return new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf);s.onerror=rej;document.head.appendChild(s)})}
+const stemma=()=>fetch('stemma.jpg').then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})).catch(()=>null);
 async function pdf(){let J;try{J=await jspdf()}catch(e){C.toastI('Il PDF non si carica: controlla la connessione');return}
- const I=IMP(),d=new J.jsPDF({unit:'mm',format:'a4'}),M=25,W=210-2*M;let y=30;const ensure=h=>{if(y+h>275){d.addPage();y=25}};
- d.setFont('times','normal');d.setFontSize(12);[P.cliente,P.indirizzo].filter(Boolean).forEach(t=>{d.text(t,210-M,y,{align:'right'});y+=6});y+=10;
- d.setFont('times','bold');d.text(I.nome,M,y);y+=6;d.setFont('times','normal');d.text(I.tel,M,y);y+=14;
- const og=d.splitTextToSize('Oggetto: '+P.oggetto,W);d.text(og,M,y);y+=og.length*5.6+6;let n=0;
- for(const g of P.gruppi){for(const v of g.voci){const ls=d.splitTextToSize(v,W-12);ensure(ls.length*5.6+4);d.text('('+(++n)+')',M,y);d.text(ls,M+12,y);y+=ls.length*5.6+4}
-  const rl=d.splitTextToSize(riga(g),W);ensure(rl.length*5.6+8);d.setFont('times','bold');rl.forEach(l=>{d.text(l,210-M,y,{align:'right'});y+=5.6});d.setFont('times','normal');y+=7}
- const gl=d.splitTextToSize(GAR,W);ensure(gl.length*5.6+6);y+=4;d.text(gl,M,y);
+ const I=IMP(),d=new J.jsPDF({unit:'mm',format:'a4'}),X0=21,XT=33,XR=187,W=138,LH=5.95,FS=13.5;let y;
+ const img=await stemma();if(img){d.addImage(img,'JPEG',23,20,34,38.6);d.setDrawColor(150);d.setLineWidth(.3);d.rect(23,20,34,38.6)}
+ d.setFont('times','normal');d.setFontSize(17);cliLines().forEach((t,i)=>d.text(t,120,37+i*8));
+ d.setFontSize(10.5);d.text(I.nome,20,67);d.text(I.tel,20,72.5);
+ d.setFontSize(FS);y=105;const ensure=h=>{if(y+h>280){d.addPage();y=25}};
+ if(P.oggetto){const og=d.splitTextToSize('OGGETTO : '+P.oggetto,XR-X0);ensure(og.length*LH);d.text(og,X0,y);y+=og.length*LH+8}
+ let n=0;for(const g of P.gruppi){if(g.tit){ensure(30);d.setFontSize(11.5);d.text(titP(g.tit),XT,y);d.setFontSize(FS);y+=12}
+  g.voci.forEach((v,k)=>{const ls=d.splitTextToSize(v,W),last=k===g.voci.length-1&&isFinite(nIt(g.prezzo));ensure(ls.length*LH+(last?24:4));d.text('('+(++n)+')',X0,y);d.text(ls,XT,y,{lineHeightFactor:1.25});y+=ls.length*LH+11})
+  if(isFinite(nIt(g.prezzo))){ensure(16);y+=4;d.text(riga(g),XR,y,{align:'right'});y+=18}else y+=4}
+ if(P.gar){const gl=d.splitTextToSize(GAR,XR-X0);ensure(gl.length*LH+6);d.text(gl,X0,y)}
  const name=('Preventivo '+(P.cliente||'cliente')+' '+oggi()).replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';
  try{d.save(name);C.toastI('PDF: '+name+(window.self!==window.top?' · se non parte, apri l’app dal sito':''))}catch(e){C.toastI('Download bloccato qui: apri l’app dal sito (github) o copia il testo')}}
 window.IMPV={ctx:null,open(){C=this.ctx;if(!C)return;style();load();C.overlay('Preventivo');list()}};
