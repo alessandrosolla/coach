@@ -253,7 +253,7 @@ function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):nul
  <div class="ip-hero"><div class="sc">${scene}</div><div class="tx">
  ${l?`<span class="ip-k">Lezione ${posOf(i)} di ${ORD.length} · ${esc(mod.t)}</span><h1 style="font-size:26px;margin-top:4px">${esc(l.t)}</h1>
  <ul class="ip-steps"><li>Ripasso del giorno<span>8 min</span></li><li>Cosa sai già? e lezione${MM.LD[i]?' con il disegno':''}<span>20 min</span></li>${l.biz?'<li>Il compito con papà<span>15 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>':'<li>Cosa compri?<span>7 min</span></li><li>Sopralluogo<span>10 min</span></li><li>Documenti e pratiche<span>3 min</span></li></ul>'}
- <button class="ip-go" id="ipStart">Inizia la sessione →</button>${!done.length&&!xp?`<p class="sub" style="margin-top:10px">Hai già fatto lezioni da un altro indirizzo (il sito o l’altra app)? I progressi restano là: portali qui da Allenamento → Progressi → <b>I tuoi dati</b>.</p>`:''}`:`<span class="ip-k">Percorso completato</span><h1 style="font-size:26px;margin-top:4px">Hai finito tutte le lezioni</h1><p class="sub">Adesso allenati con i giochi e rifai i preventivi veri dell’archivio.</p><button class="ip-go" id="ipFree">Sessione di ripasso →</button>`}
+ <button class="ip-go" id="ipStart">Inizia la sessione →</button>${curTask()?`<button class="ghost" data-t="tasks" style="margin-top:8px">📋 Compito con papà: ${esc(curTask().t)}</button>`:''}${!done.length&&!xp?`<p class="sub" style="margin-top:10px">Hai già fatto lezioni da un altro indirizzo (il sito o l’altra app)? I progressi restano là: portali qui da Allenamento → Progressi → <b>I tuoi dati</b>.</p>`:''}`:`<span class="ip-k">Percorso completato</span><h1 style="font-size:26px;margin-top:4px">Hai finito tutte le lezioni</h1><p class="sub">Adesso allenati con i giochi e rifai i preventivi veri dell’archivio.</p><button class="ip-go" id="ipFree">Sessione di ripasso →</button>`}
  </div></div>
  ${(()=>{const n=dueKeys().length;return n?`<button class="ip-rev" id="ipRev"><i>${n}</i><div><b>Da ripassare oggi</b><small>${n===1?'Una domanda':n+' domande'} da rinfrescare prima che le dimentichi · tocca per ripassare</small></div></button>`:''})()}
  <div class="ip-doors">
@@ -280,7 +280,8 @@ const DOORS={a:['Allenati','Giochi da 5–10 minuti: scegli quello che ti va.',(
  <button class="ip-tool big" data-t="list">${ico('tag')}<div><b>Listino e parole</b><small>${D.P.length} prezzi dei lavori, ${D.G.length} termini del mestiere</small></div></button>
  <a class="ip-tool big" href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" target="_blank" rel="noopener" style="text-decoration:none;color:#fff">${ico('doc')}<div><b>Cantiere: i preventivi →</b><small>Dal sopralluogo al PDF, con le frasi e i prezzi di papà (pagina privata)</small></div></a>
  <a class="ip-tool big" href="https://claude.ai/artifact/8gnSrNPrPCmGPkcDDU7z1D" target="_blank" rel="noopener" style="text-decoration:none;color:#fff">${ico('euro')}<div><b>I conti dell’impresa →</b><small>Quanto entra, quanto esce, quanto resta (pagina privata)</small></div></a>`],
- p:['Papà','Quello che si fa insieme a lui.',()=>`${tile('ask','chat','Domande per papà',ask.filter(a=>!a.ok).length?ask.filter(a=>!a.ok).length+' da fare':(window.IMPM.AQ||[]).reduce((n,g)=>n+g.q.length,0)+' domande pronte','#ffeee9','#ff6b57')}
+ p:['Papà','Quello che si fa insieme a lui.',()=>`${tile('tasks','list','Compiti veri',curTask()?'Questa settimana: '+curTask().t:'Tutti fatti: continua con i prezzi','#e3f2e9','#4f8f70')}
+ ${tile('ask','chat','Domande per papà',ask.filter(a=>!a.ok).length?ask.filter(a=>!a.ok).length+' da fare':(window.IMPM.AQ||[]).reduce((n,g)=>n+g.q.length,0)+' domande pronte','#ffeee9','#ff6b57')}
  ${tile('prev','doc','Fai un preventivo','Nello stile di papà','#efe9f6','#6b5a8e')}`]};
 function door(k){const d=DOORS[k];overlay(d[0]);prog(0);put(`<div class="ip-lab">Impresa</div><h1 class="ip-t">${esc(d[0])}</h1><p class="sub">${esc(d[1])}</p><div class="ip-tools" style="margin-top:14px">${d[2]()}</div>`);
  box_().onclick=e=>{const b=e.target.closest('[data-t]');if(b)act(b.dataset.t)}}
@@ -290,7 +291,48 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.door){const d=b.dataset.door;if(d==='g')crescere();else if(d==='b')basi();else door(d);return}
  if(b.dataset.t){act(b.dataset.t);return}
  if(b.dataset.m){modMenu(+b.dataset.m)}});
+/* ---------- compiti veri con papà + occhio per i prezzi ---------- */
+let tk=S.get('tk',{}),eye=S.get('eye',[]);
+const TK=()=>window.IMPT||[];
+const curTask=()=>TK().find(x=>!tk[x.id]);
+const numIt=v=>{v=String(v||'').trim().replace(/[€\s]/g,'');if(!v)return NaN;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(v))v=v.replace(/\./g,'');return parseFloat(v)};
+const eyeAll=()=>[...TK().filter(x=>x.eye&&tk[x.id]).map(x=>({d:tk[x.id].d,lav:tk[x.id].v.lav||x.t,mio:numIt(tk[x.id].v.mio),papa:numIt(tk[x.id].v.papa)})),...eye].filter(e=>e.mio>0&&e.papa>0).sort((a,b)=>a.d<b.d?-1:1);
+function calcOut(x,v){const n=k=>numIt(v[k]);
+ if(x.calc==='ora'){const r=n('anno')/n('ore');return r>0&&isFinite(r)?`Un’ora di operaio costa all’impresa <b>${eur(r,1)}</b>. Ogni prezzo deve coprire questo, più spese generali e utile.`:''}
+ if(x.calc==='van'){const r=((n('ass')||0)+(n('bollo')||0)+(n('man')||0))/12+(n('gas')||0);return r>0?`Il furgone costa circa <b>${eur(r)}</b> al mese, anche quando sta fermo.`:''}
+ if(x.calc==='cons'){const p=n('prev'),c=n('costo');if(!(p>0&&c>0))return'';const m=p-c;return `Ti è rimasto <b>${eur(m)}</b>, cioè il <b>${Math.round(m/p*100)}%</b> del prezzo. ${m/p<0.1?'Poco: sotto il 10% basta un imprevisto per andare in perdita.':'Bene: confrontalo con il 10% di utile che metti nei prezzi.'}`}
+ if(x.calc==='mese'){const e=n('ent'),u=n('usc');return e>0&&u>=0?`Nel mese sono rimasti <b>${eur(e-u)}</b> (prima dei costi che le fatture non dicono).`:''}
+ if(x.cmp){const a=n(x.cmp[0]),b=n(x.cmp[1]);if(!(a>0&&b>0))return'';const d=(a-b)/b*100;return `Differenza: <b>${d>0?'+':''}${Math.round(d)}%</b>. ${Math.abs(d)<=5?'Ci sei: il tuo prezzo è quello di papà.':Math.abs(d)<=15?'Vicino: guarda la voce che ha fatto la differenza.':d<0?'Troppo basso: probabilmente manca una voce o le spese generali.':'Troppo alto: rischi di perdere il lavoro.'}`}
+ return''}
+function eyeCard(){const L=eyeAll();if(!L.length)return `<div class="ip-card" style="font-size:15px"><b>👁️ Il tuo occhio per i prezzi</b><br>Ogni volta che fai un prezzo prima di papà, qui vedi di quanto vi siete allontanati. L’obiettivo: entro il 5%.</div>`;
+ const g=L.map(e=>Math.abs((e.mio-e.papa)/e.papa*100)),last=g.slice(-3),avg=last.reduce((a,b)=>a+b,0)/last.length;
+ return `<div class="ip-card" style="font-size:15px"><b>👁️ Il tuo occhio per i prezzi</b><br>Ultimi ${last.length}: in media sei a <b>${Math.round(avg)}%</b> da papà. ${avg<=5?'Sei al suo livello.':avg<=15?'Ti stai avvicinando.':'Ancora lontano: è normale all’inizio.'}<div style="margin-top:8px">${L.slice(-8).map(e=>{const d=(e.mio-e.papa)/e.papa*100;return `<div class="ip-row"><div>${esc(e.lav)}<small>${esc(e.d.split('-').reverse().join('/'))}</small></div><div class="pr">${d>0?'+':''}${Math.round(d)}%<small>${eur(e.mio)} / ${eur(e.papa)}</small></div></div>`}).join('')}</div></div>`}
+function compiti(open){overlay('Compiti veri');prog(TK().filter(x=>tk[x.id]).length/Math.max(1,TK().length));
+ const list=()=>{const cur=curTask();put(`<div class="ip-lab">Papà</div><h1 class="ip-t">Compiti veri</h1><p class="sub">Uno a settimana, nel cantiere vero. I numeri li scrivi tu: l’app li confronta e li tiene.</p>${eyeCard()}
+  <button class="ip-go sec" id="ipEye" style="margin:8px 0 14px">+ Ho fatto un altro prezzo prima di papà</button>
+  ${TK().map((x,i)=>`<button class="ip-pt" data-k="${x.id}" style="${x===cur?'border:2px solid var(--ocra,#c9761c)':''}"><b>${tk[x.id]?'✅ ':x===cur?'👉 ':''}${i+1}. ${esc(x.t)}</b><small>${tk[x.id]?'Fatto il '+esc(tk[x.id].d.split('-').reverse().join('/')):x===cur?'Il compito di questa settimana':esc(x.w)}</small></button>`).join('')}`);
+  const B=box_();B.querySelector('#ipEye').onclick=eyeForm;B.onclick=e=>{const b=e.target.closest('[data-k]');if(b){B.onclick=null;detail(TK().find(x=>x.id===b.dataset.k))}}};
+ const eyeForm=()=>{put(`<button class="ip-mini" id="ipBack">‹ Compiti</button><h1 class="ip-t">Un prezzo prima di papà</h1><p class="sub">Scrivi il tuo prezzo prima di sentire il suo. Poi aggiungi il suo.</p>
+  <label class="ip-lab" for="e1">Che lavoro</label><input class="ip-search" id="e1"><label class="ip-lab" for="e2">Il tuo prezzo (€)</label><input class="ip-search" id="e2" inputmode="decimal"><label class="ip-lab" for="e3">Il prezzo di papà (€)</label><input class="ip-search" id="e3" inputmode="decimal"><div id="ipR"></div><button class="ip-go" id="ipSv">Salva</button>`);
+  const B=box_();B.querySelector('#ipBack').onclick=list;
+  B.querySelector('#ipSv').onclick=()=>{const l=B.querySelector('#e1').value.trim(),m=numIt(B.querySelector('#e2').value),p=numIt(B.querySelector('#e3').value);if(!l||!(m>0)||!(p>0)){toastI('Scrivi il lavoro e i due prezzi');return}
+   eye.push({d:today(),lav:l,mio:m,papa:p});S.set('eye',eye);gain(15);mark();toastI('Salvato · +15 punti');list()}};
+ const detail=x=>{const v=(tk[x.id]&&tk[x.id].v)||S.get('tkd_'+x.id,{});
+  put(`<button class="ip-mini" id="ipBack">‹ Compiti</button><div class="ip-lab">Compito vero</div><h1 class="ip-t">${esc(x.t)}</h1><div class="ip-see"><b>Perché.</b> ${esc(x.w)}</div>
+  <div class="ip-sec">Cosa fai</div><div class="ip-card" style="font-size:16px"><ol class="ip-how" style="margin:0">${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+  <div class="ip-sec">Cosa scrivi</div>${x.f.map(([k,l,u])=>`<label class="ip-lab" for="f_${k}" style="display:block;margin-top:10px">${esc(l)}${u?' ('+esc(u)+')':''}</label>${u?`<input class="ip-search" id="f_${k}" data-f="${k}" inputmode="decimal" value="${esc(v[k]||'')}">`:`<textarea class="ip-search" style="border-radius:16px;min-height:80px" id="f_${k}" data-f="${k}">${esc(v[k]||'')}</textarea>`}`).join('')}
+  <div id="ipR" style="margin-top:12px"></div>
+  ${x.go?`<button class="ip-go sec" id="ipGo" style="margin-top:10px">Apri lo strumento collegato</button>`:''}
+  <button class="ip-go" id="ipDone" style="margin-top:10px">${tk[x.id]?'Aggiorna':'Fatto ✓'}</button>`);
+  const B=box_(),read=()=>{const o={};B.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.value.trim());return o},
+   upd=()=>{const o=read();S.set('tkd_'+x.id,o);const r=calcOut(x,o);B.querySelector('#ipR').innerHTML=r?`<div class="ip-exp">${r}</div>`:''};
+  B.querySelectorAll('[data-f]').forEach(i=>i.oninput=upd);upd();B.querySelector('#ipBack').onclick=list;
+  const g=B.querySelector('#ipGo');if(g)g.onclick=()=>{close();if(x.go==='g')crescere();else if(x.go==='b')basi();else act(x.go)};
+  B.querySelector('#ipDone').onclick=()=>{const o=read();if(!Object.values(o).some(Boolean)){toastI('Scrivi almeno una cosa: è il tuo appunto per il futuro');return}
+   const first=!tk[x.id];tk[x.id]={d:today(),v:o};S.set('tk',tk);localStorage.removeItem('imp_tkd_'+x.id);if(first){gain(40);mark();toastI('Compito fatto · +40 punti')}list()}};
+ if(open)detail(open);else list()}
 function act(t){const b={dataset:{t}};
+ if(t==='tasks'){compiti();return}
  if(b.dataset.t==='weak'){const st=weakSteps(10);if(!st.length){toastI('Nessun punto debole: fai qualche lezione o gioco');return}runSteps('Punti deboli',st);return}
  if(b.dataset.t==='guess'){runSteps('Indovina il prezzo',guessSteps(10));return}
  if(b.dataset.t==='acq'){magazzino();return}if(b.dataset.t==='paid'){runSteps('Quanto l’ha pagato?',paidSteps());return}
