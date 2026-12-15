@@ -252,6 +252,7 @@ function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):nul
  root.innerHTML=`<div class="ip-h"><h1>Impresa</h1><span class="ip-chip">${window.ACT&&ACT.streak()?'🔥 '+ACT.streak()+' · ':''}${lv.n} · ${xp} pt</span></div>
  <p class="sub">Dal lunedì al venerdì, dalle 21:00 alle 21:45. Si impara a fare l’impresario sui conti, i clienti e i lavori veri di papà.</p>
  <button class="ip-go" data-t="pv" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;background:#2d2b3a;color:#fff;width:100%">📝 Nuovo preventivo →</button>
+ <button class="ip-go sec" data-t="mc" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">🌳 I miei cantieri: il piano${(()=>{const m=S.get('mc',{})||{};const n=Object.values(m).filter(x=>x&&x.ok).length;return n?' · '+n+' fatti':''})()} →</button>
  <p class="sub" style="margin:0 0 12px;font-size:13px">Come li fa papà: misure, voci con le sue frasi, prezzi del suo listino, PDF. Funziona su qualsiasi telefono. Con un iPhone aggiornato c’è anche <a href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener">Cantiere</a>, che scrive le voci da solo.</p>
  <div class="ip-hero"><div class="sc">${scene}</div><div class="tx">
  ${l?`<span class="ip-k">Lezione ${posOf(i)} di ${ORD.length} · ${esc(mod.t)}</span><h1 style="font-size:26px;margin-top:4px">${esc(l.t)}</h1>
@@ -338,6 +339,7 @@ function compiti(open){overlay('Compiti veri');prog(TK().filter(x=>tk[x.id]).len
  if(open)detail(open);else list()}
 function act(t){const b={dataset:{t}};
  if(t==='pv'){if(window.IMPV)IMPV.open();return}
+ if(t==='mc'){if(window.IMPQ)IMPQ.open();return}
  if(t==='tasks'){compiti();return}
  if(b.dataset.t==='weak'){const st=weakSteps(10);if(!st.length){toastI('Nessun punto debole: fai qualche lezione o gioco');return}runSteps('Punti deboli',st);return}
  if(b.dataset.t==='guess'){runSteps('Indovina il prezzo',guessSteps(10));return}
@@ -682,6 +684,7 @@ function magazzino(){overlay('Il magazzino di papà');prog(0);let tab='m',q='';
 
 if(window.IMPK)IMPK.ctx={overlay,put,box_,prog,esc,eur,S,toastI,addAsk,render,close};
 if(window.IMPV)IMPV.ctx={overlay,put,box_,prog,esc,eur,S,toastI,render,close};
+if(window.IMPQ)IMPQ.ctx={overlay,put,box_,prog,esc,S,toastI,addAsk,render,close};
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHomeCard()});
 }
