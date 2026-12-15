@@ -6,6 +6,16 @@ window.IMPD = {
 /* c: categoria · f: fonte · l: lezione da cui la voce entra nel ripasso */
 P: [
  {id:'pont',c:'Facciate',v:`Ponteggio di facciata (montaggio, noleggio per la durata dei lavori, smontaggio)`,u:'€/m²',p:16,r:'14–17',f:'Papà 2018–2019',l:12},
+ {id:'pont26',c:'Facciate',v:`Ponteggio perimetrale condominiale con PiMUS, mantovana, reti e allarme antintrusione, per 6 mesi`,u:'€/m²',p:15,f:'Papà 2026, gara di un condominio (computo metrico)',l:12},
+ {id:'accant',c:'Gestione',v:`Accantieramento: recinzione, bagno chimico, argano elettrico, quadro e messa a terra, cartelli, estintori`,u:'€/mese',p:300,f:'Papà 2026, gara di un condominio (computo metrico): 1.800 € per 6 mesi',l:38},
+ {id:'amianto',c:'Gestione',v:`Rimozione e smaltimento di manufatti in cemento-amianto (canne, serbatoi) tramite ditta specializzata`,u:'€ a corpo',p:2000,f:'Papà 2026, gara di un condominio (computo metrico)',l:38},
+ {id:'lana',c:'Tetti',v:`Rimozione e smaltimento di isolante in lana di roccia nel sottotetto`,u:'€/m²',p:8,f:'Papà 2026, gara di un condominio (computo metrico)',l:20},
+ {id:'osb',c:'Tetti',v:`Impalcato di ripartizione dei carichi in pannelli OSB-3 da 25 mm nel sottotetto`,u:'€/m²',p:15,f:'Papà 2026, gara di un condominio (computo metrico)',l:20},
+ {id:'vascap',c:'Tetti',v:`Manto impermeabile provvisorio di emergenza ("vasca antipioggia") durante il rifacimento del tetto`,u:'€/m²',p:20,f:'Papà 2026, gara di un condominio (computo metrico)',l:20},
+ {id:'rasarm',c:'Facciate',v:`Rasatura armata con rete in fibra di vetro su facciata`,u:'€/m²',p:34,f:'Papà 2026, gara di un condominio (computo metrico)',l:14},
+ {id:'silox',c:'Facciate',v:`Tinteggiatura esterna con pittura silossanica, due mani su fondo fissativo`,u:'€/m²',p:15,r:'12–15',f:'Papà 2026, gara di un condominio (computo metrico): 12 € sulla fascia sottogronda',l:14},
+ {id:'antenna',c:'Impianti',v:`Impianto d'antenna TV/SAT centralizzato con dorsale nel vano scala (6 appartamenti)`,u:'€ a corpo',p:4800,f:'Papà 2026, gara di un condominio (computo metrico)',l:38},
+ {id:'sfiati',c:'Tetti',v:`Nuovi terminali di sfiato e comignoli per cucine, bagni e camini attraverso il tetto`,u:'€ a corpo',p:3800,f:'Papà 2026, gara di un condominio (computo metrico)',l:20},
  {id:'pontc',c:'Facciate',v:`Ponteggio piccolo o interno (androne, scala) a corpo`,u:'€ a corpo',p:800,f:'Papà 2026',l:12},
  {id:'fiss',c:'Facciate',v:`Fissativo / aggrappante su facciata`,u:'€/m²',p:4,r:'3–5',f:'Papà 2019',l:13},
  {id:'quarzo',c:'Facciate',v:`Pittura al quarzo per esterni, due mani`,u:'€/m²',p:10,r:'8–12',f:'Papà 2019',l:13},
