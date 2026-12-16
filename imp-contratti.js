@@ -145,7 +145,7 @@ function list(){X=null;C.prog(0);const I=IMPd(),pvs=C.S.get('pv',[])||[];
  ${L.length?L.map(y=>`<button class="ct-d" data-o="${esc(y.id)}"><span style="font-size:22px">📁</span><div style="flex:1"><b>${esc(y.cn||'Senza nome')}</b><small>${esc(y.ogg||'')}${y.ind?' · '+esc(y.ind):''}</small></div>›</button>`).join(''):'<p class="ct-p" style="margin:6px 0">Nessuno, per ora.</p>'}
  <details class="ct-g"><summary>🏢 Dati dell’impresa (polizza, tecnico)</summary><p style="font-size:13px;color:#6b6878;margin:0">${esc(IMPRESA.nome)} · P.IVA ${IMPRESA.piva} · ${esc(IMPRESA.sede)}. La polizza e il tecnico li prendo da “Le fondamenta”, se li hai scritti lì; puoi correggerli qui.</p>${IG.map(f=>inp(f,I[f[0]],'data-i')).join('')}</details>
  <button class="ct-chip ${OK()?'ok':''}" id="ctOk">${OK()?'✓ Rivisti dall’avvocato':'Segna: rivisti dall’avvocato'}</button>`);
- const B=C.box_();
+ const B=C.box_();B._re=list;B._id='ct:list';
  B.onclick=e=>{const g=s=>e.target.closest(s);let t;
   if(g('#ctNew')){X={id:'c'+Date.now(),e:{},luogo:CASA,citta:'Selargius',dfirma:oggi()};save();fasc();return}
   if(t=g('[data-pv]')){const p=pvs.find(q=>q.id===t.dataset.pv);if(!p)return;const tt=window.IMPV&&IMPV.tot?IMPV.tot(p):0;
@@ -161,7 +161,7 @@ function fasc(){C.prog(0);const casa=(X.luogo||CASA)===CASA,miss=G.flatMap(g=>g.
  <div class="ct-s" style="margin-top:16px;font-weight:900">I documenti, in ordine di uso</div>
  ${D.map(([id,t,w])=>`<button class="ct-d" data-d="${id}"><span style="font-size:20px">📄</span><div style="flex:1"><b>${esc(t)}</b><small>${esc(w)}</small></div>›</button>`).join('')}
  <br><button class="ct-chip" id="ctDel" style="color:#d2452f">Elimina questo fascicolo</button>`);
- const B=C.box_();
+ const B=C.box_(),cur=X;B._re=()=>{X=cur;fasc()};B._id='ct:'+cur.id;
  B.onclick=e=>{const g=s=>e.target.closest(s);let t;
   if(g('#ctBack')){list();return}
   if(t=g('[data-d]')){doc(t.dataset.d);return}
@@ -176,7 +176,7 @@ function doc(id,keep){const d=DOC(id),e=(X.e=X.e||{})[id]=X.e[id]||{};
  ${d[3].length?`<details class="ct-g" ${keep?'':'open'}><summary>Dati di questo documento</summary>${d[3].map(f=>inp(f,e[f[0]],'data-e')).join('')}</details>`:''}
  <div id="ctSheet">${sheet(testo(id,X,IMPd()))}</div>
  <div style="position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg,#faf7f2) 30%);padding:14px 0 6px;display:flex;gap:8px"><button class="ip-go" id="ctPdf" style="flex:1">⬇️ PDF</button><button class="ip-go sec" id="ctCp" style="flex:1">📋 Copia testo</button></div>`);
- const B=C.box_(),up=()=>{B.querySelector('#ctSheet').innerHTML=sheet(testo(id,X,IMPd()))};
+ const B=C.box_(),cur=X;B._re=()=>{X=cur;doc(id,1)};B._id='ct:'+cur.id+':'+id;const up=()=>{B.querySelector('#ctSheet').innerHTML=sheet(testo(id,X,IMPd()))};
  B.onclick=e2_=>{const g=s=>e2_.target.closest(s);let t;
   if(g('#ctBack')){fasc();return}
   if(t=g('[data-sq]')){const p=sq[+t.dataset.sq];Object.assign(e,{ditta:p.Ditta||p.Nome||'',tel:p.Telefono||'',leg:p.Nome||''});save();doc(id,1);return}

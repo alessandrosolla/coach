@@ -61,7 +61,7 @@ function home(){X=null;C.prog(0);
  <button class="cl-chip ${FIL==null?'on':''}" data-clf="">Tutti ${L.length}</button>${F.map((f,i)=>`<button class="cl-chip ${FIL===i?'on':''}" data-clf="${i}">${f[1]} ${esc(f[2])} ${cnt(i)}</button>`).join('')}<button class="cl-chip ${FIL==='perso'?'on':''}" data-clf="perso">✖️ Persi ${persi}</button>
  ${shown.length?shown.map(card).join(''):`<p class="cl-p" style="margin-top:10px">${L.length?'Nessuno qui.':'Ancora nessun contatto. Quando ti chiama qualcuno, tocca il tasto in alto mentre sei al telefono: ti fa le domande giuste.'}</p>`}
  ${L.length?numeri():''}`);
- const B=C.box_();B.onclick=e=>{const g=s=>e.target.closest(s);let t;
+ const B=C.box_();B._re=home;B._id='cl:home';B.onclick=e=>{const g=s=>e.target.closest(s);let t;
   if(g('#clNew')){X={id:'k'+Date.now().toString(36),d0:oggi(),fase:0,max:0,q:{},nx:'Fissare il sopralluogo',nxd:piu(0,1)};log('Primo contatto');save();scheda(1);return}
   if(t=g('[data-clf]')){const v=t.dataset.clf;FIL=v===''?null:v==='perso'?'perso':+v;home();return}
   if(t=g('[data-clo]')){X=L.find(c=>c.id===t.dataset.clo);if(X)scheda();return}}}
@@ -81,7 +81,7 @@ function scheda(nuovo){const c=X,fi=c.fase||0,f=F[fi],v=val(c),k=nIt(c.cost),pv=
  if(fi>=1&&!c.perso)azioni.push(`<button class="cl-chip on" data-cla="pv">📝 ${pv?'Apri il preventivo':'Fai il preventivo'}</button>`);
  if(fi>=1&&!c.perso)azioni.push(`<button class="cl-chip" data-cla="ct">✍️ ${fi>=3?'Contratti, SAL e varianti':fi===1?'Verbale di sopralluogo':'Prepara il contratto'}</button>`);
  C.put(`<button class="ip-mini" id="clBack">‹ I miei contatti</button><div class="ip-lab">${c.perso?'✖️ Perso':f[1]+' '+esc(f[2])}</div><h1 class="ip-t">${esc(c.nome||'Nuovo contatto')}</h1>
- <div>${call(c.tel)}</div>
+ <div>${call(c.tel)}<button class="cl-chip cl-del" style="color:#d2452f">🗑️ Elimina</button></div>
  <div class="cl-step">${F.map((_,i)=>`<span class="${!c.perso&&i<=fi?'on':''}"></span>`).join('')}</div>
  ${nuovo?`<div class="cl-next"><b>Sei al telefono?</b> Scrivi nome e numero, poi fai le domande qui sotto e fissa il sopralluogo entro 48 ore.</div>`:''}
  ${c.perso?`<div class="cl-next">Perso: <b>${esc(c.perso)}</b>. <button class="cl-chip" data-cla="riapri">Riapri</button></div>`:`
@@ -99,8 +99,8 @@ function scheda(nuovo){const c=X,fi=c.fase||0,f=F[fi],v=val(c),k=nIt(c.cost),pv=
   ${isFinite(v)&&isFinite(k)?`<p class="cl-p" style="font-size:16px">Margine: <b>€ ${e2(v-k)}</b> (${Math.round((v-k)/v*100)}% del prezzo)</p>`:'<p class="cl-p">Scrivi prezzo e costo: ti dico quanto ci guadagni.</p>'}</details>
  <details class="cl-box"><summary>📝 Note e storia</summary>${fld('note','Note',c.note,'ta')}<div class="cl-p">${(c.log||[]).map(([d,t])=>`${dIt(d)} · ${esc(t)}`).join('<br>')}</div></details>
  ${c.perso?'':`<details class="cl-box"><summary>✖️ Non se ne fa niente</summary><p class="cl-p">Segna perché: ti serve per capire cosa cambiare.</p>${PERSO.map(p=>`<button class="cl-chip" data-clx="${esc(p)}">${esc(p)}</button>`).join('')}</details>`}
- <button class="cl-chip" id="clDel" style="color:#d2452f;margin-top:14px">Elimina il contatto</button>`);
- const B=C.box_();
+ <button class="cl-chip cl-del" style="color:#d2452f;margin-top:14px">🗑️ Elimina il contatto</button>`);
+ const B=C.box_();B._re=()=>{X=c;scheda()};B._id='cl:'+c.id;
  B.onclick=e=>{const g=s=>e.target.closest(s);let t;
   if(g('#clBack')){home();return}
   if(t=g('[data-clm]')){copia(msgs(c)[+t.dataset.clm][1]);return}
@@ -112,7 +112,7 @@ function scheda(nuovo){const c=X,fi=c.fase||0,f=F[fi],v=val(c),k=nIt(c.cost),pv=
     if(nx){c.nx=nx[0];c.nxd=nx[1]}if(c.fase===5){c.nx='';c.nxd=''}save();C.toastI(F[c.fase][1]+' '+F[c.fase][2]);scheda();return}
    if(a==='pv'&&window.IMPV&&IMPV.openFor){const id=IMPV.openFor({cliente:c.nome||'',indirizzo:c.zona||'',oggetto:c.lav||''},c.pvId);if(id&&id!==c.pvId){c.pvId=id;log('Preventivo creato');save()}return}
    if(a==='ct'&&window.IMPCT&&IMPCT.openFor){const id=IMPCT.openFor({cn:c.nome||'',ctel:c.tel||'',ind:c.zona||'',ogg:c.lav||'',imp:isFinite(v)?String(Math.round(v*100)/100).replace('.',','):''},c.ctId,fi===1?'sop':null);if(id&&id!==c.ctId){c.ctId=id;save()}return}}
-  if(t=g('#clDel')){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tocca di nuovo per eliminarlo';return}L=L.filter(y=>y.id!==c.id);X=null;C.S.set('cl',L);home()}};
+  if(t=g('.cl-del')){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicuro? Tocca di nuovo per eliminarlo';return}L=L.filter(y=>y.id!==c.id);X=null;C.S.set('cl',L);home()}};
  B.oninput=B.onchange=e=>{const t=e.target;
   if(t.dataset.k){c[t.dataset.k]=t.value;save();if(e.type==='change'&&/^(val|cost)$/.test(t.dataset.k)){const y=B.closest('.ip-body').scrollTop;scheda();C.box_().closest('.ip-body').scrollTop=y;C.box_().querySelectorAll('details').forEach(d=>{if(d.querySelector('[data-k="val"]'))d.open=true})}return}
   if(t.dataset.q!=null){(c.q=c.q||{})[t.dataset.q]=t.value;save()}}}

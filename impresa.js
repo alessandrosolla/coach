@@ -354,19 +354,32 @@ function act(t){const b={dataset:{t}};
  if(b.dataset.t==='case'){caseMenu();return}if(b.dataset.t==='prev'){prevMenu();return}if(b.dataset.t==='list'){listino();return}}
 
 /* ---------- overlay ---------- */
-let OV=null;
-function overlay(title){close();OV={el:document.createElement('div'),t0:Date.now()};OV.el.className='ip-ov';OV.el.setAttribute('role','dialog');OV.el.setAttribute('aria-modal','true');
- OV.el.innerHTML=`<div class="ip-top"><button class="ip-x" aria-label="Chiudi">✕</button><div class="ip-pb"><i style="width:0"></i></div><span class="ip-tm"></span></div><div class="ip-body"><div class="ip-in"></div></div>`;
- document.body.appendChild(OV.el);OV.el.querySelector('.ip-x').onclick=()=>{close();render()};
+let OV=null,HIST=[],NOPUSH=false;
+/* Indietro: ogni schermata nuova mette quella di prima in HIST. Se il modulo ha messo box._re (ridisegna), si usa quello;
+   altrimenti si rimettono gli stessi elementi con i loro tasti. Stesso titolo = stessa schermata (non si accumula). */
+function snap(){if(!OV)return null;const b=box_();if(!b.firstChild)return null;const t=b.querySelector('.ip-t');
+ return {key:b._id||(t?t.textContent.trim():''),nodes:[...b.childNodes],oc:b.onclick,oi:b.oninput,och:b.onchange,re:b._re||null,pg:OV.el.querySelector('.ip-pb i').style.width,sc:OV.el.querySelector('.ip-body').scrollTop}}
+function bkShow(){if(OV)OV.el.querySelector('.ip-bk').style.display=HIST.length?'inline-flex':'none'}
+function back(){const x=HIST.pop();if(!x||!OV){bkShow();return}const b=box_();
+ if(x.re){NOPUSH=true;try{x.re()}finally{NOPUSH=false}}
+ else{b.replaceChildren(...x.nodes);b.onclick=x.oc;b.oninput=x.oi;b.onchange=x.och;b._re=x.re;b._id=x.key;OV.el.querySelector('.ip-pb i').style.width=x.pg;OV.el.querySelector('.ip-body').scrollTop=x.sc}
+ bkShow()}
+function overlay(title){const keep=OV&&!OV.steps?snap():null;close(1);if(keep)HIST.push(keep);OV={el:document.createElement('div'),t0:Date.now()};OV.el.className='ip-ov';OV.el.setAttribute('role','dialog');OV.el.setAttribute('aria-modal','true');
+ OV.el.innerHTML=`<div class="ip-top"><button class="ip-x" aria-label="Chiudi">✕</button><button class="ip-x ip-bk" aria-label="Indietro" style="display:none;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ip-pb"><i style="width:0"></i></div><span class="ip-tm"></span></div><div class="ip-body"><div class="ip-in"></div></div>`;
+ document.body.appendChild(OV.el);OV.el.querySelector('.ip-x').onclick=()=>{close();render()};OV.el.querySelector('.ip-bk').onclick=back;bkShow();
  OV.tick=setInterval(()=>{if(!OV)return;const s=Math.floor((Date.now()-OV.t0)/1000);OV.el.querySelector('.ip-tm').textContent=Math.floor(s/60)+':'+pad(s%60)},1000);
  const tb=document.querySelector('.tabs');if(tb)tb.style.display='none';return OV}
-function close(){if(OV){clearInterval(OV.tick);OV.el.remove();OV=null}const t=document.querySelector('.tabs');if(t)t.style.display='flex'}
+function close(keep){if(!keep)HIST=[];if(OV){clearInterval(OV.tick);OV.el.remove();OV=null}const t=document.querySelector('.tabs');if(t)t.style.display='flex'}
 const box_=()=>OV.el.querySelector('.ip-in');
 const prog=f=>{OV.el.querySelector('.ip-pb i').style.width=Math.round(f*100)+'%'};
-const put=h=>{const b=box_();b.innerHTML=h;b.style.animation='none';void b.offsetWidth;b.style.animation='';OV.el.querySelector('.ip-body').scrollTop=0};
+const put=h=>{const b=box_();
+ if(!NOPUSH&&!OV.steps&&b.firstChild){const x=snap();const ov=OV;
+  queueMicrotask(()=>{if(OV!==ov||!x)return;const t=b.querySelector('.ip-t'),nid=b._id||(t?t.textContent.trim():'');
+   if(nid!==x.key){if(HIST.length&&nid&&HIST[HIST.length-1].key===nid)HIST.pop();else HIST.push(x);if(HIST.length>40)HIST.shift()}bkShow()})}
+ b._re=null;b._id=null;b.innerHTML=h;b.style.animation='none';void b.offsetWidth;b.style.animation='';OV.el.querySelector('.ip-body').scrollTop=0;bkShow()};
 
 /* ---------- motore a passi ---------- */
-function runSteps(title,steps,onEnd,o){o=o||{};overlay(title);let k=o.start||0,score=o.score||0;
+function runSteps(title,steps,onEnd,o){o=o||{};overlay(title);OV.steps=1;let k=o.start||0,score=o.score||0;
  const save=()=>{if(o.key&&k>=(o.off||0))S.set('res_'+o.key,{c:k-(o.off||0),score,ctx:o.ctx?o.ctx():null,d:Date.now()})};
  const next=pts=>{score+=pts||0;k++;if(k>=steps.length){if(o.key)localStorage.removeItem('imp_res_'+o.key);prog(1);(onEnd||endScreen)(score);return}save();prog(k/steps.length);steps[k](next)};
  save();prog(k/steps.length);steps[k](next)}

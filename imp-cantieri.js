@@ -151,7 +151,7 @@ function home(){const tot=R.flatMap(all),n=done(tot);C.prog(n/tot.length);
  C.put(`<div class="ip-lab">Impresa</div><h1 class="ip-t">I miei cantieri</h1><p class="sub">L’impresa dentro l’impresa: trovi tu i lavori, li fai eseguire a squadre fidate e li guidi tu. L’Impresa Solla firma e fattura. Ogni punto ha “Come si fa”, i messaggi pronti e lo spazio per i tuoi dati.</p>
  <div class="ip-card" style="font-size:15px"><b>${n} su ${tot.length} fatti</b><div class="mc-bar"><u style="width:${Math.round(n/tot.length*100)}%"></u></div></div>
  ${R.map(r=>{const p=all(r),k=done(p),ppl=p.reduce((a,x)=>a+((M[x[0]]&&M[x[0]].L||[]).length),0);return `<button class="mc-r" data-r="${r.id}"><i>${r.e}</i><div style="flex:1"><b>${esc(r.t)}</b><small>${esc(r.w)} · ${k}/${p.length}${ppl?' · '+ppl+' schede':''}</small><div class="mc-bar"><u style="width:${Math.round(k/p.length*100)}%"></u></div></div><span style="font-size:20px;color:#8a8698">›</span></button>`}).join('')}`);
- C.box_().onclick=e=>{const b=e.target.closest('[data-r]');if(b){C.box_().onclick=null;ramo(R.find(r=>r.id===b.dataset.r))}}}
+ C.box_()._re=home;C.box_()._id='mc';C.box_().onclick=e=>{const b=e.target.closest('[data-r]');if(b){C.box_().onclick=null;ramo(R.find(r=>r.id===b.dataset.r))}}}
 /* contenuto del punto aperto */
 function body(id,o){const m=M[id]||{},v=m.v||{},Lst=m.L||[];let h='';
  if(o.how&&o.how.length)h+=`<div class="mc-how"><b>Come si fa</b><ol>${o.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
@@ -175,7 +175,7 @@ function ramo(r,openId){const p=all(r);C.prog(done(p)/p.length);const find=id=>p
  ${r.s.map(s=>`<div class="mc-s">${esc(s.t)} <span style="color:#8a8698;font-weight:600">${done(s.p)}/${s.p.length}</span></div>${s.d?`<p class="mc-d" style="margin:0 0 6px">${s.d}</p>`:''}
   ${s.p.map(([id,t,d,o])=>{const m=M[id]||{},n=(m.L||[]).length,has=o&&(o.how||o.msg||o.f);return `<div class="mc-p" id="mc_${id}"><div class="mc-row"><button class="mc-ck ${m.ok?'on':''}" data-ck="${id}" aria-label="Fatto">${m.ok?'✓':''}</button><button class="mc-tx ${m.ok?'on':''}" data-op="${id}">${esc(t)}${n?` <small>${n} ${o.f==='people'?(n===1?'persona':'persone'):'righe'}</small>`:''}${has?' <small>›</small>':''}</button></div>
    <div class="mc-d" data-dt="${id}" ${openId===id?'':'hidden'}>${d?`<div>${d}</div>`:''}${openId===id?body(id,o||{}):''}</div></div>`}).join('')}`).join('')}`);
- const B=C.box_(),re=id=>{const y=B.closest('.ip-body').scrollTop;ramo(r,id);C.box_().closest('.ip-body').scrollTop=y};
+ const B=C.box_();B._re=()=>ramo(r);B._id='mc:'+r.id;const re=id=>{const y=B.closest('.ip-body').scrollTop;ramo(r,id);C.box_().closest('.ip-body').scrollTop=y};
  B.querySelector('#mcBack').onclick=home;
  B.onclick=e=>{const g=s=>e.target.closest(s);let b;
   if(b=g('[data-ck]')){const id=b.dataset.ck,m=M[id]=M[id]||{};m.ok=m.ok?0:1;save();b.classList.toggle('on',!!m.ok);b.textContent=m.ok?'✓':'';B.querySelector(`[data-op="${id}"]`).classList.toggle('on',!!m.ok);C.prog(done(p)/p.length);if(m.ok)C.toastI('Fatto ✓');return}
