@@ -253,6 +253,7 @@ function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):nul
  <p class="sub">Dal lunedì al venerdì, dalle 21:00 alle 21:45. Si impara a fare l’impresario sui conti, i clienti e i lavori veri di papà.</p>
  <button class="ip-go" data-t="pv" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;background:#2d2b3a;color:#fff;width:100%">📝 Nuovo preventivo →</button>
  <button class="ip-go sec" data-t="mc" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">🌳 I miei cantieri: il piano${(()=>{const m=S.get('mc',{})||{};const n=Object.values(m).filter(x=>x&&x.ok).length;return n?' · '+n+' fatti':''})()} →</button>
+ <button class="ip-go sec" data-t="ct" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">✍️ I miei contratti →</button>
  <p class="sub" style="margin:0 0 12px;font-size:13px">Come li fa papà: misure, voci con le sue frasi, prezzi del suo listino, PDF. Funziona su qualsiasi telefono. Con un iPhone aggiornato c’è anche <a href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener">Cantiere</a>, che scrive le voci da solo.</p>
  <div class="ip-hero"><div class="sc">${scene}</div><div class="tx">
  ${l?`<span class="ip-k">Lezione ${posOf(i)} di ${ORD.length} · ${esc(mod.t)}</span><h1 style="font-size:26px;margin-top:4px">${esc(l.t)}</h1>
@@ -340,6 +341,7 @@ function compiti(open){overlay('Compiti veri');prog(TK().filter(x=>tk[x.id]).len
 function act(t){const b={dataset:{t}};
  if(t==='pv'){if(window.IMPV)IMPV.open();return}
  if(t==='mc'){if(window.IMPQ)IMPQ.open();return}
+ if(t==='ct'){if(window.IMPCT)IMPCT.open();return}
  if(t==='tasks'){compiti();return}
  if(b.dataset.t==='weak'){const st=weakSteps(10);if(!st.length){toastI('Nessun punto debole: fai qualche lezione o gioco');return}runSteps('Punti deboli',st);return}
  if(b.dataset.t==='guess'){runSteps('Indovina il prezzo',guessSteps(10));return}
@@ -502,10 +504,10 @@ function prontuario(){overlay('Prontuario');prog(0);let q='';
   B.onclick=e=>{const b=e.target.closest('[data-r]');if(b){B.onclick=null;detail(RB(b.dataset.r))}}};
  const detail=r=>{const price=r.pr.map(id=>D.P.find(p=>p.id===id)).filter(Boolean);
   put(`<button class="ip-mini" id="ipBack">‹ Tutti i problemi</button><div class="ip-lab">${esc(r.c)}</div><h1 class="ip-t">${esc(r.t)}</h1>
-  <div class="ip-see"><b>Come lo riconosci.</b> ${esc(r.see)}</div>
+  <div class="ip-see"><b>Come lo riconosci.</b> ${esc(r.see)}${window.IMPS?`<div>${IMPS.fotoLink(r.t+' edilizia','Vedi foto del problema')}</div>`:''}</div>
   <div class="ip-sec">Perché succede</div><div class="ip-card" style="font-size:16px">${esc(r.why)}</div>
   <div class="ip-sec">Cosa compri</div>
-  ${r.mat.map(m=>`<div class="ip-mat"><h3>${esc(m.n)}</h3><p>${esc(m.r)}</p><div class="ip-tags">${m.es.map(e=>`<span class="ip-tag ${e[1]}">${esc(e[0])} <em>· ${TAG[e[1]]}</em></span>`).join('')}</div>${m.cons?`<div class="ip-cons"><b>Quanto ne serve:</b> ${esc(m.cons)}<small>Fonte: ${esc(m.src)}. Indicativo: controlla la scheda del prodotto che compri.</small></div>`:''}</div>`).join('')}
+  ${r.mat.map(m=>`<div class="ip-mat"><h3>${(window.IMPS?IMPS.link(m.n):esc(m.n))}</h3><p>${esc(m.r)}</p><div>${window.IMPS?IMPS.fotoLink(m.n.split(" (")[0]+" edilizia",'Vedi foto'):''}</div><div class="ip-tags">${m.es.map(e=>`<span class="ip-tag ${e[1]}">${esc(e[0])} <em>· ${TAG[e[1]]}</em></span>`).join('')}</div>${m.cons?`<div class="ip-cons"><b>Quanto ne serve:</b> ${esc(m.cons)}<small>Fonte: ${esc(m.src)}. Indicativo: controlla la scheda del prodotto che compri.</small></div>`:''}</div>`).join('')}
   ${r.dis&&MM.S[r.dis]?`<div class="ip-sec">Il disegno</div><div class="ip-dg">${dgSVG(MM.S[r.dis],MM.S[r.dis].layers.length,-1)}<div class="fs">Schema fuori scala, senza misure</div></div><div class="ip-info" id="ipInf"><span class="sub">Tocca uno strato.</span></div>`:''}
   <div class="ip-sec">In che ordine</div><div class="ip-card" style="font-size:16px"><ol class="ip-how" style="margin:0">${r.fasi.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div>
   <div class="ip-sec">Tempi</div><div class="ip-card" style="font-size:16px">${esc(r.tempi)}</div>
@@ -685,6 +687,7 @@ function magazzino(){overlay('Il magazzino di papà');prog(0);let tab='m',q='';
 if(window.IMPK)IMPK.ctx={overlay,put,box_,prog,esc,eur,S,toastI,addAsk,render,close};
 if(window.IMPV)IMPV.ctx={overlay,put,box_,prog,esc,eur,S,toastI,render,close};
 if(window.IMPQ)IMPQ.ctx={overlay,put,box_,prog,esc,S,toastI,addAsk,render,close};
+if(window.IMPCT)IMPCT.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHomeCard()});
 }

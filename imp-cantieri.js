@@ -28,7 +28,7 @@ const R=[
  {t:'Prezzi giusti prima di vendere',p:[
   ['f14','Aggiornare con papà le 21 voci vecchie del listino','Sono segnate con ⚠️ nel listino dell’app (Consulta → Listino).',{how:['Fissa mezz’ora con papà.','Per ogni voce con ⚠️ chiedi: “Oggi quanto lo faresti?”.','Scrivimi i prezzi nuovi: li aggiorno io nell’app.']}],
   ['f15','Per ogni tipo di lavoro: quanto ti costa e quanto lo vendi','Costo = subappalto + materiali + smaltimento + sicurezza + spese generali.',{f:'visits',cols:['Lavoro','Mi costa (€)','Lo vendo (€)'],how:['Il costo lo sai solo dopo aver chiesto i prezzi alle squadre (ramo “La squadra”).','Usa “Quanto costa un lavoro” per i materiali e le ore.']}]]},
- {t:'Il kit dei contratti',d:'Li prepariamo insieme nel prossimo passo, già compilabili. Poi si fanno rivedere UNA volta da un avvocato.',p:[
+ {t:'Il kit dei contratti',d:'Sono già pronti in “✍️ I miei contratti”: si compilano da soli con i dati del lavoro. Poi si fanno rivedere UNA volta da un avvocato.',p:[
   ['f16','Contratto d’appalto con il cliente privato','Deve contenere il permesso di subappaltare: nei lavori privati senza il consenso del cliente non si può ('+A('art. 1656 c.c.','https://www.brocardi.it/codice-civile/libro-quarto/titolo-iii/capo-vii/art1656.html')+').',{}],
   ['f17','Informativa e modulo di recesso','Firmato a casa del cliente: 14 giorni per ripensarci (30 se la visita non l’aveva chiesta lui). Pagamenti in quei giorni solo se chiede lui di iniziare subito ('+A('MIMIT','https://www.mimit.gov.it/it/mercato-e-consumatori/tutela-del-consumatore/diritti-del-consumatore/diritto-di-recesso')+'). Firmando in ufficio non vale.',{}],
   ['f18','Contratto di subappalto','Prezzo chiuso, tempi e penali, documenti, sicurezza, foto, pagamento dopo il controllo.',{}],
@@ -164,6 +164,7 @@ function body(id,o){const m=M[id]||{},v=m.v||{},Lst=m.L||[];let h='';
    ${(o.docs||[]).length?`<div style="margin-top:6px"><span class="mc-lab" style="display:inline">Documenti ricevuti:</span><br>${o.docs.map(dn=>`<button class="mc-chip ${x.doc&&x.doc[dn]?'on':''}" data-dk="${id}|${i}|${esc(dn)}">${x.doc&&x.doc[dn]?'✓ ':''}${esc(dn)}</button>`).join('')}</div>`:''}`:`<b>${esc(x[cols[0]]||'—')}</b>`}
    <details><summary style="cursor:pointer;margin-top:6px;font-weight:700">Modifica</summary>${cols.map(c=>`<label class="mc-lab">${esc(c)}</label><input class="mc-in" ${/Telefono/.test(c)?'inputmode="tel"':/^Data/.test(c)?'type="date"':''} data-l="${id}|${i}" data-c="${esc(c)}" value="${esc(x[c]||'')}">`).join('')}<button class="mc-chip" data-rm="${id}|${i}" style="color:#d2452f">Elimina</button></details></div>`).join('')+
   `<button class="mc-chip ok" data-add="${id}">+ Aggiungi ${o.f==='people'?'una persona':'una riga'}</button>`}
+ if(/^f(1[6-9]|2[0-3])$/.test(id))h+=`<button class="mc-chip ok" data-ct="1">✍️ Apri “I miei contratti”: è già pronto da compilare</button>`;
  if(o.ask)h+=`<br><button class="mc-chip" data-ask="${id}">+ Aggiungi a “Domande per papà”</button>`;
  h+=`<label class="mc-lab">I tuoi appunti</label><textarea class="mc-in" style="min-height:60px" data-n="${id}" placeholder="Appunti, date, cose da ricordare…">${esc(m.n||'')}</textarea>`;
  return h}
@@ -182,6 +183,7 @@ function ramo(r,openId){const p=all(r);C.prog(done(p)/p.length);const find=id=>p
   if(b=g('[data-add]')){const id=b.dataset.add,m=M[id]=M[id]||{};(m.L=m.L||[]).push({});save();re(id);setTimeout(()=>{const ds=C.box_().querySelectorAll(`[data-dt="${id}"] details`);const last=ds[ds.length-1];if(last){last.open=true;const i=last.querySelector('input');i&&i.focus()}},50);return}
   if(b=g('[data-rm]')){const[id,i]=b.dataset.rm.split('|');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per eliminare';return}M[id].L.splice(+i,1);save();re(id);return}
   if(b=g('[data-dk]')){const[id,i,dn]=b.dataset.dk.split('|');const x=M[id].L[+i];x.doc=x.doc||{};x.doc[dn]=!x.doc[dn];save();b.classList.toggle('on',!!x.doc[dn]);b.textContent=(x.doc[dn]?'✓ ':'')+dn;return}
+  if(b=g('[data-ct]')){if(window.IMPCT)IMPCT.open();return}
   if(b=g('[data-ask]')){const t=find(b.dataset.ask)[1];if(C.addAsk)C.addAsk(t,'I miei cantieri');return}};
  B.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.n){const m=M[t.dataset.n]=M[t.dataset.n]||{};m.n=t.value;save();return}

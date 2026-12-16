@@ -497,7 +497,12 @@ function figure(ex,o){o=o||{};
  const hl=o.hl||'',hot=ex.yoga||o.yoga?'var(--sage)':'var(--hot,var(--red))';
  const cA=hl.includes('arm')?hot:'var(--body)',cL=hl.includes('leg')?hot:'var(--body)',cT=hl.includes('torso')?hot:'var(--body)';
  const an=(a,x,y)=>mv?`<animate attributeName="${a}" dur="${D}" repeatCount="indefinite" values="${x};${y};${x}" begin="${o.begin||0}s" ${SP}/>`:'';
- const seg=(f,col,w)=>`<path d="${f(s)}" fill="none" style="stroke:${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${an('d',f(A),f(B))}</path>`;
+ const seg=(f,col,w,halo)=>(halo?`<path d="${f(s)}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="${w+4}" stroke-linecap="round" stroke-linejoin="round">${an('d',f(A),f(B))}</path>`:'')+`<path d="${f(s)}" fill="none" style="stroke:${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${an('d',f(A),f(B))}</path>`;
+ const fc=q=>{const t=q.h[0]-q.n[0],k=Math.abs(q.k[0]-q.p[0])>Math.abs(q.k2[0]-q.p[0])?q.k[0]-q.p[0]:q.k2[0]-q.p[0],a=q.w[0]-q.n[0];return Math.abs(t)>3?Math.sign(t):Math.abs(k)>4?Math.sign(k):Math.abs(a)>4?Math.sign(a):0};
+ const dir=fc(B)||fc(A)||1,up=A.n[1]<A.p[1]-22&&B.n[1]<B.p[1]-22,cA2=cA==='var(--body)'?'#5d5b7c':cA;
+ const dot=(k,r,col)=>`<circle cx="${s[k][0]}" cy="${s[k][1]}" r="${r}" style="fill:${col}" stroke="rgba(255,255,255,.92)" stroke-width="2">${an('cx',A[k][0],B[k][0])}${an('cy',A[k][1],B[k][1])}</circle>`;
+ const foot=k=>{const g=q=>`M${q[k][0]} ${q[k][1]}l${dir*10} 0`;return `<path d="${g(s)}" fill="none" style="stroke:${cL}" stroke-width="7" stroke-linecap="round">${an('d',g(A),g(B))}</path>`};
+ const feet=up?foot('f2').replace('stroke:'+cL,'stroke:var(--far)')+foot('f'):'';
  const fa=b=>`M${pt(b.n)}L${pt(b.e2)}L${pt(b.w2)}`,fl=b=>`M${pt(b.p)}L${pt(b.k2)}L${pt(b.f2)}`,to=b=>`M${pt(b.n)}Q${pt(b.c)} ${pt(b.p)}`,na=b=>`M${pt(b.n)}L${pt(b.e)}L${pt(b.w)}`,nl=b=>`M${pt(b.p)}L${pt(b.k)}L${pt(b.f)}`;
  let w='';if(ex.wt){const ks=ex.pose==='lat'?['w','w2']:['w'];
   w=ks.map(k=>`<g transform="translate(${pt(s[k])})">${mv?`<animateTransform attributeName="transform" type="translate" dur="${D}" begin="${o.begin||0}s" repeatCount="indefinite" values="${pt(A[k])};${pt(B[k])};${pt(A[k])}" ${SP}/>`:''}${WEIGHT[ex.wt]}</g>`).join('')}
@@ -510,8 +515,8 @@ function figure(ex,o){o=o||{};
  <ellipse cx="${s.p[0]}" cy="113" rx="34" ry="4" style="fill:rgba(45,43,58,.08)">${an('cx',A.p[0],B.p[0])}</ellipse>
  <line x1="${x0-20}" y1="111" x2="${x0+w0+20}" y2="111" style="stroke:var(--prop)" stroke-width="2" stroke-linecap="round"/>
  <g style="fill:var(--prop)">${ex.prop&&ex.prop!=='mat'?PROPS[ex.prop]:''}</g>
- ${far}${seg(to,cT,14)}${seg(nl,cL,11)}${seg(na,cA,10)}
- <circle cx="${s.h[0]}" cy="${s.h[1]}" r="10" style="fill:var(--body)">${an('cx',A.h[0],B.h[0])}${an('cy',A.h[1],B.h[1])}</circle>${w}</svg>`;
+ ${far}${feet}${seg(to,cT,14,1)}${seg(nl,cL,11,1)}${seg(na,cA2,10,1)}${ex.wt?'':dot('w',4.6,cA2)}
+ <circle cx="${s.h[0]}" cy="${s.h[1]}" r="12" fill="rgba(255,255,255,.92)">${an('cx',A.h[0],B.h[0])}${an('cy',A.h[1],B.h[1])}</circle><circle cx="${s.h[0]}" cy="${s.h[1]}" r="10" style="fill:var(--body)">${an('cx',A.h[0],B.h[0])}${an('cy',A.h[1],B.h[1])}</circle><circle cx="${s.h[0]+dir*5}" cy="${s.h[1]-1}" r="2.2" fill="#fff">${an('cx',A.h[0]+dir*5,B.h[0]+dir*5)}${an('cy',A.h[1]-1,B.h[1]-1)}</circle>${w}</svg>`;
 }
 const fig=(id,o)=>figure(EX[id],Object.assign({hl:hlOf(id)},o));
 
@@ -1078,6 +1083,7 @@ renderAll();
 </script>
 <script src="imp-data.js"></script>
 <script src="imp-mat.js"></script>
+<script src="imp-schede.js"></script>
 <script src="imp-acq.js"></script>
 <script src="imp-corso.js"></script>
 <script src="imp-cresci.js"></script>
@@ -1090,6 +1096,7 @@ renderAll();
 <script src="imp-frasi.js"></script>
 <script src="imp-prev.js"></script>
 <script src="imp-cantieri.js"></script>
+<script src="imp-contratti.js"></script>
 <script src="impresa.js"></script>
 <script src="eng-data.js"></script>
 <script src="eng-exam.js"></script>

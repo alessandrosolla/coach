@@ -187,7 +187,7 @@ function job(id){
  const parsH=(j.pars||[]).map(p=>p.sel?`<label class="ik-f sel"><span>${esc(p.l)}</span><select data-par="${p.k}">${p.sel.map((o,i)=>`<option value="${i}"${num(st.pars[p.k]||0)===i?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`:field(p.l,'par.'+p.k,st.pars[p.k]!=null?st.pars[p.k]:p.d)).join('');
  const matsH=c0.mats.map(m=>{const jm=j.mats[m.i];const unit=jm.r!==undefined;
   const a=jm.lock?'':field(unit?'Un '+m.um+' copre (m²)':'Quanti '+m.um+' per '+j.u,(unit?'r':'c')+m.i,fm(ov((unit?'r':'c')+m.i,unit?val(jm.r,c0.v):val(jm.c,c0.v))),null,st.ov[(unit?'r':'c')+m.i]!=null?'ch':'');
-  return `<div style="margin-top:10px"><b>${esc(m.n)}</b><small style="display:block;color:var(--mut);font-weight:600;font-size:12px">${esc(val(jm.f,c0.v))}</small>${a}${field('Prezzo di un '+m.um+' (€)','p'+m.i,fm(ov('p'+m.i,val(jm.p,c0.v))),null,st.ov['p'+m.i]!=null?'ch':'')}</div>`}).join('');
+  return `<div style="margin-top:10px"><b>${(window.IMPS?IMPS.link(m.n):esc(m.n))}</b><small style="display:block;color:var(--mut);font-weight:600;font-size:12px">${esc(val(jm.f,c0.v))}</small>${a}${field('Prezzo di un '+m.um+' (€)','p'+m.i,fm(ov('p'+m.i,val(jm.p,c0.v))),null,st.ov['p'+m.i]!=null?'ch':'')}</div>`}).join('');
  const exH=c0.ex.map(x=>field(x.n+' (€ al '+j.u+')','a'+x.i,fm(ov('a'+x.i,val(x.e.a,c0.v))),val(x.e.f,c0.v),st.ov['a'+x.i]!=null?'ch':'')).join('');
  const pontH=j.pont?`<div class="ip-cat">Ponteggio</div><div class="ip-card" style="padding:12px 16px"><label class="ik-f" style="grid-template-columns:minmax(0,1fr) 60px;border:0"><span>Aggiungi il ponteggio al lavoro<small>Vedi “Ponteggio: quanto costa” per il dettaglio</small></span><input type="checkbox" data-pt style="min-height:30px"${st.pont?' checked':''}></label>
   ${st.pont?`${field('m² di ponteggio','pa',st.pa!=null?st.pa:qv,'Di solito come la facciata, più qualcosa per le sporgenze')}${field('Mesi di cantiere','mesi',st.mesi!=null?st.mesi:2)}${field('Suolo pubblico, pratica e PiMUS (€)','suolo',st.suolo||0,'Papà nel 2024: 190 € il geometra + 266 € Cosap e bolli')}
@@ -225,7 +225,7 @@ function paint(j){
   cmp=`<div style="margin-top:12px;padding:12px;border-radius:14px;background:${ok?'#e9f5ee':mid?'#fff1da':'#ffeee9'}"><b>Se chiedi il prezzo di papà</b> (${eur0(pu)} al ${j.u}, ${esc(pa.f)})<br>Incassi ${e0(rev)}, i costi veri sono ${e0(r.direct)}: ti restano <b>${e0(left)}</b>, il ${nf(pc,0)}% del prezzo.<br><small style="color:var(--mut);font-weight:600">Per pagare spese generali e utile con i tuoi numeri servirebbe almeno il ${nf(need,0)}%. ${ok?'Ci sei.':mid?'Copri i costi, ma l’utile è magro: il prezzo è da rivedere.':'Troppo poco: con queste ore il prezzo non regge. Controlla ore e prezzo con papà.'}</small></div>`}
  const L=(a,b,s)=>`<tr><td>${a}${s?`<small>${s}</small>`:''}</td><td>${b}</td></tr>`;
  res.innerHTML=`<table class="ik-t">`+
-  r.mats.map(m=>L(esc(m.n),e0(m.tot),m.lab+' × '+e2(m.p))).join('')+
+  r.mats.map(m=>L((window.IMPS?IMPS.link(m.n):esc(m.n)),e0(m.tot),m.lab+' × '+e2(m.p))).join('')+
   L('Manodopera',e0(r.lab.tot),nf(r.lab.hs,2)+' h × '+e2(G.os)+' + '+nf(r.lab.hc,2)+' h × '+e2(G.oc)+' per '+j.u)+
   r.ex.map(x=>L(esc(x.n),e0(x.tot))).join('')+
   (r.pont?L('Ponteggio, '+(r.pont.mode==='own'?'quello di papà':'a noleggio'),e0(r.pont.tot),nf(r.pont.area,0)+' m² per '+nf(r.pont.mesi,0)+' '+(r.pont.mesi===1?'mese':'mesi')):'')+
