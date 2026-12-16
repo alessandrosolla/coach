@@ -201,5 +201,7 @@ async function pdf(id){let J;try{J=await jspdf()}catch(e){C.toastI('Il PDF non s
  const name=(DOC(id)[1]+' '+(X.cn||'cliente')+' '+oggi()).replace(/[\\/:*?"<>|’]+/g,' ')+'.pdf';
  try{d.save(name);C.toastI('PDF: '+name+(window.self!==window.top?' · se non parte, apri l’app dal sito':''))}catch(e){C.toastI('Download bloccato qui: apri l’app dal sito o copia il testo')}}
 
-window.IMPCT={testo,ctx:null,open(docId){C=this.ctx;if(!C)return;L=C.S.get('ct',[])||[];style();C.overlay('I miei contratti');list()}};
+window.IMPCT={testo,ctx:null,open(docId){C=this.ctx;if(!C)return;L=C.S.get('ct',[])||[];style();C.overlay('I miei contratti');list()},
+ openFor(d,id,docId){C=this.ctx;if(!C)return null;L=C.S.get('ct',[])||[];style();C.overlay('I miei contratti');X=(id&&L.find(y=>y.id===id))||null;
+  if(!X){X=Object.assign({id:'c'+Date.now(),e:{},luogo:CASA,citta:'Selargius',dfirma:oggi()},d||{});save()}if(docId)doc(docId);else fasc();return X.id}};
 })();

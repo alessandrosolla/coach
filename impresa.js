@@ -252,6 +252,7 @@ function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):nul
  root.innerHTML=`<div class="ip-h"><h1>Impresa</h1><span class="ip-chip">${window.ACT&&ACT.streak()?'🔥 '+ACT.streak()+' · ':''}${lv.n} · ${xp} pt</span></div>
  <p class="sub">Dal lunedì al venerdì, dalle 21:00 alle 21:45. Si impara a fare l’impresario sui conti, i clienti e i lavori veri di papà.</p>
  <button class="ip-go" data-t="pv" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;background:#2d2b3a;color:#fff;width:100%">📝 Nuovo preventivo →</button>
+ <button class="ip-go sec" data-t="cl" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">📇 I miei contatti${(()=>{const l=S.get('cl',[])||[],t=new Date().toISOString().slice(0,10),n=l.filter(c=>!c.perso&&(c.fase||0)<5&&c.nxd&&c.nxd<=t).length;return n?' · ⚠️ '+n+' da fare':''})()} →</button>
  <button class="ip-go sec" data-t="mc" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">🌳 I miei cantieri: il piano${(()=>{const m=S.get('mc',{})||{};const n=Object.values(m).filter(x=>x&&x.ok).length;return n?' · '+n+' fatti':''})()} →</button>
  <button class="ip-go sec" data-t="ct" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">✍️ I miei contratti →</button>
  <p class="sub" style="margin:0 0 12px;font-size:13px">Come li fa papà: misure, voci con le sue frasi, prezzi del suo listino, PDF. Funziona su qualsiasi telefono. Con un iPhone aggiornato c’è anche <a href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener">Cantiere</a>, che scrive le voci da solo.</p>
@@ -342,6 +343,7 @@ function act(t){const b={dataset:{t}};
  if(t==='pv'){if(window.IMPV)IMPV.open();return}
  if(t==='mc'){if(window.IMPQ)IMPQ.open();return}
  if(t==='ct'){if(window.IMPCT)IMPCT.open();return}
+ if(t==='cl'){if(window.IMPLC)IMPLC.open();return}
  if(t==='tasks'){compiti();return}
  if(b.dataset.t==='weak'){const st=weakSteps(10);if(!st.length){toastI('Nessun punto debole: fai qualche lezione o gioco');return}runSteps('Punti deboli',st);return}
  if(b.dataset.t==='guess'){runSteps('Indovina il prezzo',guessSteps(10));return}
@@ -688,6 +690,7 @@ if(window.IMPK)IMPK.ctx={overlay,put,box_,prog,esc,eur,S,toastI,addAsk,render,cl
 if(window.IMPV)IMPV.ctx={overlay,put,box_,prog,esc,eur,S,toastI,render,close};
 if(window.IMPQ)IMPQ.ctx={overlay,put,box_,prog,esc,S,toastI,addAsk,render,close};
 if(window.IMPCT)IMPCT.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
+if(window.IMPLC)IMPLC.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHomeCard()});
 }

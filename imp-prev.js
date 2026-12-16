@@ -177,5 +177,7 @@ async function pdf(){let J;try{J=await jspdf()}catch(e){C.toastI('Il PDF non si 
  if(P.gar){const gl=d.splitTextToSize(GAR,XR-X0);ensure(gl.length*LH+6);d.text(gl,X0,y)}
  const name=('Preventivo '+(P.cliente||'cliente')+' '+oggi()).replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';
  try{d.save(name);C.toastI('PDF: '+name+(window.self!==window.top?' · se non parte, apri l’app dal sito':''))}catch(e){C.toastI('Download bloccato qui: apri l’app dal sito (github) o copia il testo')}}
-window.IMPV={tot,ctx:null,open(){C=this.ctx;if(!C)return;style();load();C.overlay('Preventivo');list()}};
+window.IMPV={tot,ctx:null,open(){C=this.ctx;if(!C)return;style();load();C.overlay('Preventivo');list()},
+ get(id){C=this.ctx;if(!C)return null;load();return L.find(x=>x.id===id)||null},
+ openFor(d,id){C=this.ctx;if(!C)return null;style();load();C.overlay('Preventivo');P=(id&&L.find(x=>x.id===id))||Object.assign(blank(),d||{});step=0;save();draw();return P.id}};
 })();
