@@ -78,6 +78,8 @@ function numeri(){const reach=i=>L.filter(c=>(c.max||0)>=i).length,firm=L.filter
 /* ---------- scheda del contatto ---------- */
 function scheda(nuovo){const c=X,fi=c.fase||0,f=F[fi],v=val(c),k=nIt(c.cost),pv=c.pvId&&window.IMPV&&IMPV.get?IMPV.get(c.pvId):null;C.prog(c.perso?0:(fi+1)/F.length);
  const azioni=[];
+ if(fi<=1&&!c.perso)azioni.push(`<button class="cl-chip" data-cla="prz">💶 Cosa dire sul prezzo</button>`);
+ if(fi===1&&!c.perso)azioni.push(`<button class="cl-chip" data-cla="kit">🧰 Kit sopralluogo</button>`);
  if(fi>=1&&!c.perso)azioni.push(`<button class="cl-chip on" data-cla="pv">📝 ${pv?'Apri il preventivo':'Fai il preventivo'}</button>`);
  if(fi>=1&&!c.perso)azioni.push(`<button class="cl-chip" data-cla="ct">✍️ ${fi>=3?'Contratti, SAL e varianti':fi===1?'Verbale di sopralluogo':'Prepara il contratto'}</button>`);
  C.put(`<button class="ip-mini" id="clBack">‹ I miei contatti</button><div class="ip-lab">${c.perso?'✖️ Perso':f[1]+' '+esc(f[2])}</div><h1 class="ip-t">${esc(c.nome||'Nuovo contatto')}</h1>
@@ -106,6 +108,8 @@ function scheda(nuovo){const c=X,fi=c.fase||0,f=F[fi],v=val(c),k=nIt(c.cost),pv=
   if(t=g('[data-clm]')){copia(msgs(c)[+t.dataset.clm][1]);return}
   if(t=g('[data-clx]')){c.perso=t.dataset.clx;log('Perso: '+c.perso);save();C.toastI('Segnato come perso');scheda();return}
   if(t=g('[data-cla]')){const a=t.dataset.cla;
+   if(a==='prz'&&window.IMPPR){IMPPR.open();return}
+   if(a==='kit'&&window.IMPSO){IMPSO.open();return}
    if(a==='riapri'){c.perso='';log('Riaperto');save();scheda();return}
    if(a==='avanti'){c.fase=fi+1;c.max=Math.max(c.max||0,c.fase);log('Passato a: '+F[c.fase][2]);
     const nx={1:['Sopralluogo',c.sopd?c.sopd.slice(0,10):piu(0,2)],2:['Richiamare per il preventivo',piu(0,5)],3:['Acconto e contratti di subappalto',piu(0,3)],4:['Controllo in cantiere',oggi()],5:['Chiedere la recensione',piu(0,2)]}[c.fase];

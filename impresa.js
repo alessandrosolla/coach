@@ -251,6 +251,10 @@ function renderHomeCard(){const h=document.getElementById('impHome');if(!h)retur
 function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):null;
  root.innerHTML=`<div class="ip-h"><h1>Impresa</h1><span class="ip-chip">${window.ACT&&ACT.streak()?'🔥 '+ACT.streak()+' · ':''}${lv.n} · ${xp} pt</span></div>
  <p class="sub">Dal lunedì al venerdì, dalle 21:00 alle 21:45. Si impara a fare l’impresario sui conti, i clienti e i lavori veri di papà.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px">
+  <button data-t="kit" style="text-align:left;border:0;border-radius:18px;padding:14px;background:linear-gradient(140deg,#2d2b3a,#4a3f2c);color:#fff;font:inherit;box-shadow:0 8px 20px rgba(45,43,58,.25)"><span style="font-size:28px">🧰</span><b style="display:block;font-size:16px;margin-top:6px;line-height:1.2">Pronto per il sopralluogo</b><small style="display:block;color:#f3c776;font-size:12px;margin-top:4px">Strumenti · cosa guardare · cosa chiedere</small></button>
+  <button data-t="prz" style="text-align:left;border:0;border-radius:18px;padding:14px;background:linear-gradient(140deg,#f3c776,#e0a442);color:#2d2b3a;font:inherit;box-shadow:0 8px 20px rgba(224,164,66,.3)"><span style="font-size:28px">💶</span><b style="display:block;font-size:16px;margin-top:6px;line-height:1.2">Quanto costa, più o meno</b><small style="display:block;color:#4a3f2c;font-size:12px;margin-top:4px">Prezzi di papà · cosa dire al cliente</small></button>
+ </div>
  <button class="ip-go" data-t="pv" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;background:#2d2b3a;color:#fff;width:100%">📝 Nuovo preventivo →</button>
  <button class="ip-go sec" data-t="cl" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">📇 I miei contatti${(()=>{const l=S.get('cl',[])||[],t=new Date().toISOString().slice(0,10),n=l.filter(c=>!c.perso&&(c.fase||0)<5&&c.nxd&&c.nxd<=t).length;return n?' · ⚠️ '+n+' da fare':''})()} →</button>
  <button class="ip-go sec" data-t="mc" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">🌳 I miei cantieri: il piano${(()=>{const m=S.get('mc',{})||{};const n=Object.values(m).filter(x=>x&&x.ok).length;return n?' · '+n+' fatti':''})()} →</button>
@@ -344,6 +348,8 @@ function act(t){const b={dataset:{t}};
  if(t==='mc'){if(window.IMPQ)IMPQ.open();return}
  if(t==='ct'){if(window.IMPCT)IMPCT.open();return}
  if(t==='cl'){if(window.IMPLC)IMPLC.open();return}
+ if(t==='kit'){if(window.IMPSO)IMPSO.open();return}
+ if(t==='prz'){if(window.IMPPR)IMPPR.open();return}
  if(t==='tasks'){compiti();return}
  if(b.dataset.t==='weak'){const st=weakSteps(10);if(!st.length){toastI('Nessun punto debole: fai qualche lezione o gioco');return}runSteps('Punti deboli',st);return}
  if(b.dataset.t==='guess'){runSteps('Indovina il prezzo',guessSteps(10));return}
@@ -704,6 +710,8 @@ if(window.IMPV)IMPV.ctx={overlay,put,box_,prog,esc,eur,S,toastI,render,close};
 if(window.IMPQ)IMPQ.ctx={overlay,put,box_,prog,esc,S,toastI,addAsk,render,close};
 if(window.IMPCT)IMPCT.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
 if(window.IMPLC)IMPLC.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
+if(window.IMPSO)IMPSO.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
+if(window.IMPPR)IMPPR.ctx={overlay,put,box_,prog,esc,S,toastI,render,close};
 render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHomeCard()});
 }
