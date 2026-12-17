@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coach allenamento</title>
-<meta name="claude:search" content="App personale in tre sezioni: Allenamento con esercizi guidati, yoga e progressi; Inglese verso il Cambridge B2 First con flashcard da scorrere come i reel, giochi e esercizi di Use of English; Impresa, una scuola serale per imparare a gestire un’impresa edile. Colori vivaci, barra in basso a tre sezioni, pensata per il telefono.">
+<meta name="claude:search" content="App personale in due sezioni: Allenamento con esercizi guidati, yoga e progressi; Impresa, per imparare a gestire un’impresa edile e trovare lavori: preventivi, contatti, contratti e cantieri. Pensata per il telefono.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un amico che ti allena: calmo, incoraggiante, poche parole
@@ -337,7 +337,7 @@ window.ACT={days(){const g=k=>{try{return JSON.parse(localStorage.getItem(k))||[
 <h2>Quante proteine ti servono</h2>
 <div class="card" id="prot"></div>
 <h2>I tuoi dati</h2>
-<div class="card" id="bkBox"><p style="margin:0 0 10px">Allenamenti, parole d'inglese e lezioni dell'impresa restano salvati <b>solo in questo indirizzo</b>. Per spostarli (per esempio dall'app su Claude al sito), copia qui e incolla dall'altra parte.</p>
+<div class="card" id="bkBox"><p style="margin:0 0 10px">Allenamenti e lavori dell'impresa restano salvati <b>solo in questo indirizzo</b>. Per spostarli (per esempio dall'app su Claude al sito), copia qui e incolla dall'altra parte.</p>
 <button class="ghost" id="bkOut" style="margin:0 0 8px">📤 Copia i miei dati</button>
 <textarea id="bkTxt" rows="4" style="width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);padding:10px;font:12px ui-monospace,monospace" placeholder="Qui compaiono i dati copiati, oppure incolla qui quelli da caricare"></textarea>
 <button class="ghost" id="bkIn" style="margin-top:8px">📥 Carica i dati incollati</button><p class="sub" id="bkMsg" style="margin:8px 0 0"></p></div>
@@ -358,7 +358,6 @@ window.ACT={days(){const g=k=>{try{return JSON.parse(localStorage.getItem(k))||[
 
 <!-- ============ IMPRESA ============ -->
 <section class="view" id="v-imp"><div class="wrap" id="impRoot"><h1>Impresa</h1><p class="sub">Caricamento del corso…</p></div></section>
-<section class="view" id="v-eng"><div class="wrap" id="engRoot"><h1>Inglese</h1><p class="sub">Caricamento…</p></div></section>
 
 <!-- ============ SHEET + TAB ============ -->
 <style>
@@ -400,7 +399,6 @@ body{transition:background .4s}
 </nav>
 <nav class="tabs" role="tablist" aria-label="Sezioni">
 <button role="tab" data-m="all" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12"/></svg><span>Allenamento</span></button>
-<button role="tab" data-m="eng" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h10M9 3v2M6 5c0 4 3 7 7 8M12 5c-1 4-4 7-8 8M13 21l4-9 4 9M14.5 18h5"/></svg><span>Inglese</span></button>
 <button role="tab" data-m="imp" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><span>Impresa</span></button>
 </nav>
 
@@ -1078,7 +1076,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 document.querySelector('.subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 function renderAll(){renderHome();renderSchede();renderProg();renderYoga()}
 renderAll();
-{const m=St.get('macro','all');setTimeout(()=>show(m=='all'?lastAll:m),0)}
+{let m=St.get('macro','all');if(m==='eng')m='imp';setTimeout(()=>show(m=='all'?lastAll:m),0)}
 }
 </script>
 <script src="imp-data.js"></script>
@@ -1099,11 +1097,6 @@ renderAll();
 <script src="imp-contratti.js"></script>
 <script src="imp-contatti.js"></script>
 <script src="impresa.js"></script>
-<script src="eng-data.js"></script>
-<script src="eng-exam.js"></script>
-<script src="eng-exam2.js"></script>
-<script src="eng-b2.js"></script>
-<script src="inglese.js"></script>
 <style id="design">
 /* Strato grafico comune (dicembre 2026): stesso linguaggio dell'Inglese per tutta l'app.
    Sfondi a gradiente del colore della sezione, pulsanti a rilievo che si schiacciano, card grandi, micro-animazioni. */
