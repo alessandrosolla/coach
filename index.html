@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coach allenamento</title>
-<meta name="claude:search" content="App personale in due sezioni: Allenamento con esercizi guidati, yoga e progressi; Impresa, per imparare a gestire un’impresa edile e trovare lavori: preventivi, contatti, contratti e cantieri. Pensata per il telefono.">
+<meta name="claude:search" content="App personale in tre sezioni: Allenamento con esercizi guidati, yoga e progressi; Impresa, per imparare a gestire un’impresa edile e trovare lavori: preventivi, contatti, contratti e cantieri; Geometra, per preparare l’esame di Stato con schede, domande, esercizi di calcolo e simulazione dell’orale. Pensata per il telefono.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un amico che ti allena: calmo, incoraggiante, poche parole
@@ -358,6 +358,7 @@ window.ACT={days(){const g=k=>{try{return JSON.parse(localStorage.getItem(k))||[
 
 <!-- ============ IMPRESA ============ -->
 <section class="view" id="v-imp"><div class="wrap" id="impRoot"><h1>Impresa</h1><p class="sub">Caricamento del corso…</p></div></section>
+<section class="view" id="v-geo"><div class="wrap" id="geoRoot"><h1>Geometra</h1><p class="sub">Caricamento…</p></div></section>
 
 <!-- ============ SHEET + TAB ============ -->
 <style>
@@ -400,6 +401,7 @@ body{transition:background .4s}
 <nav class="tabs" role="tablist" aria-label="Sezioni">
 <button role="tab" data-m="all" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12"/></svg><span>Allenamento</span></button>
 <button role="tab" data-m="imp" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><span>Impresa</span></button>
+<button role="tab" data-m="geo" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 7l-6 14M12 7l6 14M8.5 15h7"/><circle cx="12" cy="7" r="1.6"/></svg><span>Geometra</span></button>
 </nav>
 
 <script>
@@ -1065,13 +1067,13 @@ function renderProg(){
 }
 
 /* ================= NAV ================= */
-const MAC=v=>v==='eng'?'eng':v==='imp'?'imp':'all';let lastAll=St.get('lastAll','home');
+const MAC=v=>v==='eng'?'eng':v==='imp'?'imp':v==='geo'?'geo':'all';let lastAll=St.get('lastAll','home');
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));const m=MAC(v);document.body.dataset.m=v==='run'?'run':m;
  document.querySelector('.tabs').style.display=v==='run'?'none':'flex';closeSheet();
  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.m===m));
  document.querySelectorAll('.subtabs button').forEach(x=>x.toggleAttribute('aria-current',x.dataset.v===v));
  if(m==='all'&&v!=='run'){lastAll=v;St.set('lastAll',v)}if(v!=='run'){St.set('macro',m);scrollTo(0,0)}
- if(v==='eng'&&window.ENG)ENG.render()}
+ if(v==='eng'&&window.ENG)ENG.render();if(v==='geo'&&window.GEO)GEO.render()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;show(m==='all'?lastAll:m);try{navigator.vibrate&&navigator.vibrate(8)}catch(err){}});
 document.querySelector('.subtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 function renderAll(){renderHome();renderSchede();renderProg();renderYoga()}
@@ -1098,6 +1100,8 @@ renderAll();
 <script src="imp-contatti.js"></script>
 <script src="imp-pronto.js"></script>
 <script src="impresa.js"></script>
+<script src="geo-data.js"></script>
+<script src="geo.js"></script>
 <style id="design">
 /* Strato grafico comune (dicembre 2026): stesso linguaggio dell'Inglese per tutta l'app.
    Sfondi a gradiente del colore della sezione, pulsanti a rilievo che si schiacciano, card grandi, micro-animazioni. */
