@@ -257,6 +257,7 @@ function render(){const lv=lvl(),i=nextL(),l=i>=0?D.L[i]:null,mod=l?modOf(i):nul
  </div>
  <button class="ip-go" data-t="pv" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;background:#2d2b3a;color:#fff;width:100%">📝 Nuovo preventivo →</button>
  <button class="ip-go sec" data-t="cl" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">📇 I miei contatti${(()=>{const l=S.get('cl',[])||[],t=new Date().toISOString().slice(0,10),n=l.filter(c=>!c.perso&&(c.fase||0)<5&&c.nxd&&c.nxd<=t).length;return n?' · ⚠️ '+n+' da fare':''})()} →</button>
+ <button class="ip-go sec" data-t="pub" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">📣 La pubblicità, passo per passo →</button>
  <button class="ip-go sec" data-t="mc" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">🌳 I miei cantieri: il piano${(()=>{const m=S.get('mc',{})||{};const n=Object.values(m).filter(x=>x&&x.ok).length;return n?' · '+n+' fatti':''})()} →</button>
  <button class="ip-go sec" data-t="ct" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;width:100%">✍️ I miei contratti →</button>
  <p class="sub" style="margin:0 0 12px;font-size:13px">Come li fa papà: misure, voci con le sue frasi, prezzi del suo listino, PDF. Funziona su qualsiasi telefono. Con un iPhone aggiornato c’è anche <a href="https://claude.ai/artifact/NjALncthg97npCmJAujX8z" rel="noopener">Cantiere</a>, che scrive le voci da solo.</p>
@@ -348,6 +349,7 @@ function act(t){const b={dataset:{t}};
  if(t==='mc'){if(window.IMPQ)IMPQ.open();return}
  if(t==='ct'){if(window.IMPCT)IMPCT.open();return}
  if(t==='cl'){if(window.IMPLC)IMPLC.open();return}
+ if(t==='pub'){if(window.IMPQ)IMPQ.open('c');return}
  if(t==='kit'){if(window.IMPSO)IMPSO.open();return}
  if(t==='prz'){if(window.IMPPR)IMPPR.open();return}
  if(t==='tasks'){compiti();return}
