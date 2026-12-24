@@ -89,7 +89,7 @@ R: [
  why:'Sole e pioggia consumano la pittura; l’acqua entra nelle crepe e stacca l’intonaco.',
  mat:[
   {n:'Malta cementizia per i rappezzi',r:'Riempie dove l’intonaco è caduto o è stato demolito.',es:[['SikaTop 121 o Emaco S88 “o prodotti similari”','p']],cons:'',src:''},
-  {n:'Fissativo / aggrappante',r:'Uniforma l’assorbimento e fa aggrappare la pittura.',es:[['Fissativo di papà (4 €/m²)','p'],['Decorsil Primer (Oikos)','p']],cons:'',src:''},
+  {n:'Fissativo / aggrappante',r:'Uniforma l’assorbimento e fa aggrappare la pittura.',es:[['Fissativo di papà (5 €/m²)','p'],['Decorsil Primer (Oikos)','p']],cons:'',src:''},
   {n:'Pittura al quarzo per esterni',r:'La finitura che resiste alla pioggia.',es:[['CAPAROL, RIMAR, BOERO, COLOSARD','p']],cons:'Papà scrive: “due o più mani successive, date a distanza non inferiore alle 24 ore”. La resa al m² è sulla scheda del colore che scegli.',src:'Preventivi di papà'}],
  fasi:['Ponteggio con reti e suolo pubblico','Battitura e demolizione delle parti che suonano vuote','Ferri: spazzolatura e passivante dove ci sono','Rappezzi con malta cementizia','Fissativo','Quarzo in due mani a 24 ore'],
  tempi:'Almeno 24 ore tra le due mani di quarzo; niente pittura con la pioggia in arrivo.',

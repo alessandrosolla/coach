@@ -17,7 +17,7 @@ P: [
  {id:'antenna',c:'Impianti',v:`Impianto d'antenna TV/SAT centralizzato con dorsale nel vano scala (6 appartamenti)`,u:'€ a corpo',p:4800,f:'Papà 2026, gara di un condominio (computo metrico)',l:38},
  {id:'sfiati',c:'Tetti',v:`Nuovi terminali di sfiato e comignoli per cucine, bagni e camini attraverso il tetto`,u:'€ a corpo',p:3800,f:'Papà 2026, gara di un condominio (computo metrico)',l:20},
  {id:'pontc',c:'Facciate',v:`Ponteggio piccolo o interno (androne, scala) a corpo`,u:'€ a corpo',p:800,f:'Papà 2026',l:12},
- {id:'fiss',c:'Facciate',v:`Fissativo / aggrappante su facciata`,u:'€/m²',p:4,r:'3–5',f:'Papà 2019',l:13},
+ {id:'fiss',c:'Facciate',v:`Fissativo / aggrappante su facciata`,u:'€/m²',p:5,f:'Prezzo fissato da Alessandro, dicembre 2026 (papà 2019: 3–5 €)',l:13},
  {id:'quarzo',c:'Facciate',v:`Pittura al quarzo per esterni, due mani`,u:'€/m²',p:10,r:'8–12',f:'Papà 2019',l:13},
  {id:'facc',c:'Facciate',v:`Facciata: ripristini + fissativo + quarzo (ponteggio a parte)`,u:'€/m²',p:16,f:'Papà 2024',l:14},
  {id:'balc',c:'Balconi',v:`Ripristino frontalini e cemento armato di un balcone condominiale`,u:'€/balcone',p:2240,f:'Papà 2024',l:15},
