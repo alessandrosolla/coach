@@ -209,6 +209,32 @@ function oral(){open('Orale');const pool=dueO().length?dueO():shuffle(D.O.map((_
    body.querySelector('.y').onclick=()=>{mark(S.o,i,true);k++;go()};body.querySelector('.n').onclick=()=>{mark(S.o,i,false);k++;go()}}};
  go()}
 
+/* ---------- tracce vere ---------- */
+const SIM_H=8;
+const simLeft=()=>S.sim?S.sim.start+SIM_H*3600e3-Date.now():0;
+const hm=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+function tracce(){open('Tracce');const T=D.T||[];S.tr=S.tr||{};
+ put(`<div class="gs-lab">Tracce ufficiali del Ministero</div><h2 class="gs-t">Tracce vere</h2>
+ <div class="gs-txt"><b>Cosa si capisce leggendole</b><ul>${(D.INS||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <p class="sub" style="margin:16px 0 0;font-weight:700">Svolgile su carta, a tempo, con il manuale accanto. Poi controlla i risultati.</p>
+ <div class="gs-list">${T.map((t,k)=>`<button class="gs-li" data-k="${k}"><span>${t.y} · ${t.p}ª prova<br><small style="font-weight:700;color:var(--mut)">${esc(t.n)}</small></span><em class="${S.tr[t.id]?'ok':''}">${S.tr[t.id]?'✓ svolta':'da fare'}</em></button>`).join('')}</div>
+ <p class="gs-src">Fonti: Consiglio Nazionale Geometri (2025), Collegi di Ravenna e Pordenone (2013-2014), raccolta di F. Martini (2015-2017). Le tracce 2026 non sono ancora pubblicate liberamente.</p>`,0);
+ body.querySelectorAll('.gs-li').forEach(b=>b.onclick=()=>traccia(T[+b.dataset.k]))}
+function traccia(t){const on=S.sim&&S.sim.id===t.id&&simLeft()>0;
+ put(`<div class="gs-lab">Esame ${t.y} · ${t.p===1?'prima prova: progetto':'seconda prova: estimo / topografia'}</div><h2 class="gs-t">${esc(t.n)}</h2>
+ <div class="gs-txt">${t.t}<p style="margin-top:12px"><b>Cosa chiedono</b></p><ol>${t.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p style="font-size:14px;color:var(--mut)">Tempo: 8 ore. Manuali tecnici, raccolte di leggi non commentate, calcolatrice non programmabile.</p></div>
+ ${on?`<div class="gs-alert">⏱️ Simulazione in corso: restano <b>${hm(simLeft())}</b>.</div><button class="gs-go sec" id="gsSimStop">Ho finito</button>`:`<button class="gs-go" id="gsSim">Inizia la simulazione (8 ore)</button>`}
+ <button class="gs-go lite" id="gsHint">Come impostarla</button><div id="gsHintBox"></div>
+ <button class="gs-go lite" id="gsChkT">Risultati di controllo</button><div id="gsChkBox"></div>
+ <button class="gs-go lite" id="gsDone">${(S.tr||{})[t.id]?'✓ Svolta':'Segna come svolta'}</button>
+ <p class="gs-src"><a href="${t.f}" target="_blank" rel="noopener">Traccia originale (PDF)</a></p>`,0);
+ const $=s=>body.querySelector(s);
+ if($('#gsSim'))$('#gsSim').onclick=()=>{S.sim={id:t.id,start:Date.now()};save();traccia(t)};
+ if($('#gsSimStop'))$('#gsSimStop').onclick=()=>{const used=Date.now()-S.sim.start;S.sim=null;S.tr=S.tr||{};S.tr[t.id]=today();const d=today();S.log[d]=(S.log[d]||0)+Math.min(used/60000,480);save();traccia(t)};
+ $('#gsHint').onclick=()=>{$('#gsHintBox').innerHTML=`<div class="gs-exp"><ul style="margin:0;padding-left:20px">${t.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`};
+ $('#gsChkT').onclick=()=>{$('#gsChkBox').innerHTML=`<div class="gs-sol">${t.c.map(x=>esc(x)).join('<br>')}<br><small style="opacity:.8">Calcolati con i dati della traccia: servono per controllare i tuoi conti, non sono la soluzione completa.</small></div>`};
+ $('#gsDone').onclick=()=>{S.tr=S.tr||{};if(S.tr[t.id])delete S.tr[t.id];else S.tr[t.id]=today();save();traccia(t)}}
+
 /* ---------- come funziona l'esame ---------- */
 function info(){open('Esame');put(`<div class="gs-lab">Dall'ordinanza ufficiale</div><h2 class="gs-t">Com'è fatto l'esame</h2>
 <div class="gs-txt"><p><b>Due prove scritte (o scritto-grafiche) e un orale</b>, in un'unica sessione all'anno indetta dal Ministero dell'Istruzione e del Merito.</p>
@@ -242,6 +268,7 @@ function render(){
   <button class="gs-tile" style="background:linear-gradient(150deg,#4a6fa5,#24406e)" id="gsEx"><em>🧮</em><b>Esercizi di calcolo</b><small>Topografia, estimo, solaio, lotto</small></button>
   <button class="gs-tile" style="background:linear-gradient(150deg,#d2452f,#9e2a1a)" id="gsOr"><em>🎙️</em><b>Simulazione orale</b><small>${do_?do_+' da ripetere':'5 domande, 2 minuti l\'una'}</small></button>
   <button class="gs-tile" style="background:linear-gradient(150deg,#2f9e7a,#0f6b52)" id="gsAll"><em>🔁</em><b>Tutte le domande</b><small>${D.Q.filter((_,i)=>learned(i)).length} imparate su ${D.Q.length}</small></button>
+  <button class="gs-tile" style="grid-column:1/-1;min-height:0;background:linear-gradient(150deg,#c9701a,#8a4508)" id="gsTr"><em>📝</em><b>Tracce vere dell'esame</b><small>${(D.T||[]).length} tracce ufficiali 2013-2025, cronometro da 8 ore, risultati di controllo${S.sim&&simLeft()>0?' · ⏱️ simulazione in corso: '+hm(simLeft()):''}</small></button>
   <button class="gs-tile" style="background:linear-gradient(150deg,#7a62b8,#4b3a86)" id="gsInfo"><em>📜</em><b>Com'è l'esame</b><small>Prove, domanda, costi, fonti</small></button>
  </div>
  <div class="gs-card"><b>Le ore</b>
@@ -263,7 +290,7 @@ function render(){
  if($('#gsToday'))$('#gsToday').onclick=()=>study(nx.m,nx.j);
  if($('#gsEx2'))$('#gsEx2').onclick=exercises;
  if($('#gsRev'))$('#gsRev').onclick=()=>review(dueQ(),'Ripasso');
- $('#gsEx').onclick=exercises;$('#gsOr').onclick=oral;$('#gsInfo').onclick=info;
+ $('#gsEx').onclick=exercises;$('#gsOr').onclick=oral;$('#gsInfo').onclick=info;$('#gsTr').onclick=tracce;
  $('#gsAll').onclick=()=>review(D.Q.map((_,i)=>i).filter(i=>!learned(i)),'Domande');
 }
 window.GEO={render,_S:()=>S,_EX:EX};
