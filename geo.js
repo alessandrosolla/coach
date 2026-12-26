@@ -209,6 +209,32 @@ function oral(){open('Orale');const pool=dueO().length?dueO():shuffle(D.O.map((_
    body.querySelector('.y').onclick=()=>{mark(S.o,i,true);k++;go()};body.querySelector('.n').onclick=()=>{mark(S.o,i,false);k++;go()}}};
  go()}
 
+/* ---------- piano settimanale col manuale ---------- */
+const PL=()=>D.PIANO;
+const weekNo=()=>{const P=PL();if(!P)return 0;const d=Math.floor((new Date(today()+'T12:00:00')-new Date(P.start+'T12:00:00'))/864e5);return Math.min(P.W.length,Math.max(1,Math.floor(d/7)+1))};
+const wDates=i=>{const a=addDays(PL().start,i*7),b=addDays(a,6),f=x=>new Date(x+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'});return f(a)+' – '+f(b)};
+const tKey=(i,j)=>'w'+i+'_'+j;
+const wDone=i=>{const w=PL().W[i];return w.x.filter((_,j)=>(S.pl||{})[tKey(i,j)]).length};
+const KIND={man:'📖 Manuale',app:'📱 App',tr:'📝 Traccia vera',adm:'✅ Da fare'};
+function piano(){open('Piano');const P=PL(),cur=weekNo()-1;S.pl=S.pl||{};
+ let h=`<div class="gs-lab">Fino agli scritti di novembre 2027</div><h2 class="gs-t">Il mio piano</h2>
+ <div class="gs-txt"><b>Si fa a mano, su carta</b><p>Gli scritti si fanno in un istituto, senza computer: l'unico strumento elettronico ammesso è la calcolatrice non programmabile. Quindi <b>niente AutoCAD: disegni a mano</b>, con squadre e scalimetro. Per questo nel piano ci sono le simulazioni di 8 ore tutte a mano. (I fogli di solito li timbra la commissione: chiedi al Collegio che formato usano.)</p></div>
+ <details class="gs-card"><summary style="font-weight:900;cursor:pointer">📖 Il tuo manuale: cosa usare e cosa saltare</summary><p class="sub" style="margin:8px 0 4px">${esc(D.MAN.ed)}</p><b>Va bene così</b><ul>${D.MAN.ok.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Superato: studialo dall'app e dalle leggi di oggi</b><ul>${D.MAN.old.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Salta del tutto</b><ul>${D.MAN.skip.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <details class="gs-card"><summary style="font-weight:900;cursor:pointer">🎒 Il kit degli scritti</summary><ul>${D.KIT.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+ let f=-1;P.W.forEach((w,i)=>{if(w.f!==f){f=w.f;h+=`<h3 style="margin:18px 4px 4px;font-size:15px;color:var(--mut)">${esc(P.fasi[f])}</h3>`}
+  const dn=wDone(i),all=w.x.length;h+=`<button class="gs-li" data-i="${i}" style="${i===cur?'outline:3px solid #2bb39d':''}"><span>Sett. ${i+1} · <small style="color:var(--mut)">${wDates(i)}</small><br>${esc(w.n)}</span><em class="${dn===all?'ok':''}">${dn===all?'✓':dn+'/'+all}</em></button>`});
+ put(h,(cur+1)/P.W.length);
+ body.querySelectorAll('.gs-li').forEach(b=>b.onclick=()=>settimana(+b.dataset.i));
+ const c=body.querySelector(`.gs-li[data-i="${cur}"]`);if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50)}
+function settimana(i){if(!ov)open('Piano');const P=PL(),w=P.W[i];S.pl=S.pl||{};
+ put(`<div class="gs-lab">Settimana ${i+1} di ${P.W.length} · ${wDates(i)} · circa ${w.h} ore</div><h2 class="gs-t">${esc(w.n)}</h2>
+ <div class="gs-list">${w.x.map((t,j)=>{const ok=S.pl[tKey(i,j)];return `<button class="gs-li" data-j="${j}" style="align-items:flex-start;${ok?'opacity:.6':''}"><span><small style="color:#1f8a7a;font-weight:900">${KIND[t.k]}</small><br>${esc(t.t)}${t.r?`<br><small style="color:var(--mut)">pag. ${t.r} · ${t.p}</small>`:''}</span><em class="${ok?'ok':''}" style="font-size:22px">${ok?'☑':'☐'}</em></button>`}).join('')}</div>
+ <div class="gs-pair"><button id="gsPrev">‹ Settimana prima</button><button id="gsNext">Settimana dopo ›</button></div><button class="gs-go lite" id="gsAllW">Tutto il piano</button>`,(i+1)/P.W.length);
+ body.querySelectorAll('.gs-li').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,t=w.x[j],k=tKey(i,j);
+  if(t.k==='tr'&&!S.pl[k]){const T=(D.T||[]).find(x=>x.id===t.id);if(T){S.pl[k]=1;save();return traccia(T)}}
+  if(S.pl[k])delete S.pl[k];else S.pl[k]=1;save();settimana(i)});
+ body.querySelector('#gsPrev').onclick=()=>i>0&&settimana(i-1);body.querySelector('#gsNext').onclick=()=>i<P.W.length-1&&settimana(i+1);body.querySelector('#gsAllW').onclick=piano}
+
 /* ---------- tracce vere ---------- */
 const SIM_H=8;
 const simLeft=()=>S.sim?S.sim.start+SIM_H*3600e3-Date.now():0;
@@ -260,6 +286,7 @@ function render(){
  root.innerHTML=`<div class="gs-h"><h1>Geometra</h1><span class="gs-chip">📐 ${days>0?days+' giorni agli scritti':'sessione passata'}</span></div>
  <p class="sub">Esame di Stato · sessione ${S.year} (data stimata: metà novembre)</p>
  ${C!=='ok'?`<div class="gs-alert">⚠️ <b>Prima di tutto: chiudi il tirocinio.</b> Senza il <b>curriculum di fine pratica</b>, firmato da te e dal professionista, il Collegio non rilascia il certificato, e senza certificato non puoi fare la domanda d'esame. Il certificato vale <b>5 anni dalla data di fine tirocinio</b>: se è passato di più, i 18 mesi vanno rifatti.<div class="gs-seg" role="group" aria-label="Stato del tirocinio"><button data-c="nonso" aria-pressed="${C==='nonso'}">Manca il curriculum</button><button data-c="ok" aria-pressed="${C==='ok'}">Certificato in mano</button><button data-c="scad" aria-pressed="${C==='scad'}">Da rifare</button></div></div>`:''}
+ ${D.PIANO?(()=>{const i=weekNo()-1,w=D.PIANO.W[i];return `<button class="gs-card" id="gsWk" style="display:block;width:100%;text-align:left;margin-top:14px;border:2px solid #bfe6dc"><div class="gs-k">📅 Il mio piano · settimana ${i+1} di ${D.PIANO.W.length}</div><b style="font-size:19px;display:block;margin-top:4px">${esc(w.n)}</b><small class="sub">${wDates(i)} · ${wDone(i)}/${w.x.length} fatti · circa ${w.h} ore</small><div class="gs-bar"><i style="width:${Math.round(wDone(i)/w.x.length*100)}%"></i></div></button>`})():''}
  <div class="gs-hero"><div class="gs-k">Studio di oggi${todayMin?` · ${Math.round(todayMin)} min fatti`:''}</div>
   ${nx?`<h2>${esc(D.S[nx.m][nx.j].t)}</h2><p class="sub" style="margin:0">${esc(MOD(nx.m).n)} · scheda ${nx.j+1} di ${D.S[nx.m].length} · poi qualche domanda</p><button class="gs-go" id="gsToday">Inizia</button>`:`<h2>Hai letto tutte le schede</h2><p class="sub" style="margin:0">Ora esercizi, ripasso e orale, ogni sera.</p><button class="gs-go" id="gsEx2">Esercizi di calcolo</button>`}
   ${dq?`<button class="gs-go sec" id="gsRev">Ripasso: ${dq} domand${dq>1?'e':'a'} da rivedere</button>`:''}
@@ -290,7 +317,7 @@ function render(){
  if($('#gsToday'))$('#gsToday').onclick=()=>study(nx.m,nx.j);
  if($('#gsEx2'))$('#gsEx2').onclick=exercises;
  if($('#gsRev'))$('#gsRev').onclick=()=>review(dueQ(),'Ripasso');
- $('#gsEx').onclick=exercises;$('#gsOr').onclick=oral;$('#gsInfo').onclick=info;$('#gsTr').onclick=tracce;
+ $('#gsEx').onclick=exercises;$('#gsOr').onclick=oral;$('#gsInfo').onclick=info;$('#gsTr').onclick=tracce;if($('#gsWk'))$('#gsWk').onclick=()=>settimana(weekNo()-1);
  $('#gsAll').onclick=()=>review(D.Q.map((_,i)=>i).filter(i=>!learned(i)),'Domande');
 }
 window.GEO={render,_S:()=>S,_EX:EX};
