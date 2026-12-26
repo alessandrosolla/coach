@@ -78,6 +78,7 @@ function prezzi(){C.prog(0);
   <li><b>Mai un prezzo preciso a voce.</b> «Per darle un prezzo giusto devo vedere: il sopralluogo è gratuito e il preventivo scritto arriva entro 48 ore.»</li>
   <li><b>Se insiste, dai un “intorno a”</b> dai lavori già fatti: «Un lavoro così, da noi, è stato intorno a…». Mai sotto il prezzo di papà.</li>
   <li><b>Spiega cosa lo fa salire.</b> Così il cliente non si spaventa dopo, e capisce perché serve il sopralluogo.</li></ol></div>
+ <button class="ip-go" id="prZ" style="width:100%;margin:4px 0 12px">🔎 Prezzario Sardegna 2026: cerca una lavorazione →</button>
  ${LAV.map((l,i)=>{const pp=l.v.map(P).filter(Boolean);if(!pp.length)return '';const old=pp.some(p=>{const a=anno(p.f);return a&&a<=2020});const k=l.calc&&P(l.calc);
   return `<details class="pr-c"><summary><i>${l.e}</i><div style="flex:1"><b>${esc(l.t)}</b><small>${pp.length} prezzi di papà${old?' · alcuni vecchi':''}</small></div><span style="color:#8a8698;font-size:20px">›</span></summary><div class="pr-in">
   <div class="pr-say">🗣️ ${esc(fill(l.say))}</div>
@@ -89,7 +90,46 @@ function prezzi(){C.prog(0);
  const B=C.box_();B._re=prezzi;B._id='pro:prezzi';
  B.oninput=e=>{const t=e.target;if(t.dataset.q==null)return;const l=LAV[+t.dataset.q],p=P(l.calc),q=nIt(t.value),o=B.querySelector(`[data-o="${t.dataset.q}"]`);
   o.textContent=isFinite(q)&&q>0&&p?`≈ € ${e0(q*p.p)} + IVA (a ${e0(p.p)} ${p.u}, prezzo di papà)`:''};
- B.onclick=e=>{if(e.target.closest('#prK')&&window.IMPK)IMPK.open()}}
+ B.onclick=e=>{if(e.target.closest('#prZ')){prezzario();return}if(e.target.closest('#prK')&&window.IMPK)IMPK.open()}}
+
+/* ---------------- PREZZARIO REGIONE SARDEGNA 2026 (imp-prezzario.js, caricato solo quando serve) ---------------- */
+let Z=null,ZQ='',ZC=-1,ZN=30;
+const e2=v=>Number(v).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
+const SIN=[[/^pontegg/,['pontegg'],/noli opere/],[/^piastrell/,['piastrell','gres','ceramic'],/^pavimenti/],[/^cartonges/,['cartonges','gesso rivestit','lastre in gesso','lastre di gesso']],[/^(imbianc|pittur|dipin|tinteg)/,['tinteggiatur','pittur','idropittur']],[/^guain/,['guain','membran']],[/^(tett|copertur)/,['tett','copertur','tegol']],[/^(finestr|infiss|serrament)/,['finestr','infiss','serrament']],[/^(sottofond|massett)/,['massett','sottofond']],[/^(mattonell)/,['piastrell','ceramic','gres'],/^pavimenti/],[/^(tramezz|parete|pareti)/,['tramezz','pareti','parete']],[/^(murator|operai)/,['operaio']],[/^(demol|togli|rimoz|rimuov|smont)/,['demoli','rimozion','smontaggi','spicconatur']],[/^(fogn|scaric)/,['fogn','scaric']]];
+const STOP=/^(di|da|del|della|dei|delle|il|la|lo|le|gli|i|un|una|per|con|in|a|e|al|su|mq|m2)$/;
+function zLoad(ok,ko){if(Z)return ok();const fine=()=>{const D=window.IMPZD;if(!D)return ko();let p='';Z=D.v.map(v=>{p=p.slice(0,v[4])+v[5];const s=D.sub[v[3]];return{c:v[0],u:v[1],p:v[2],k:s[0],s:s[1],t:p,n:norm(p),ns:norm(s[1])}});ok()};
+ if(window.IMPZD)return fine();const x=document.createElement('script');x.src='imp-prezzario.js';x.onload=fine;x.onerror=()=>{x.remove();ko()};document.head.appendChild(x)}
+function zFind(q){const w=norm(q).split(/[^a-z0-9.,]+/).filter(x=>x&&!STOP.test(x));if(!w.length)return[];
+ const g=w.map(x=>{const y=SIN.find(z=>z[0].test(x));return y?y[1]:[x.length>4?x.replace(/[aeiou]+$/,''):x]}),bo=w.map(x=>(SIN.find(z=>z[0].test(x))||[])[2]).filter(Boolean),dem=w.some(x=>/^(demol|togli|rimo|rimu|smont|raschi|spicc)/.test(x)),r=[];
+ Z.forEach((v,i)=>{if(ZC>=0&&v.k!==ZC)return;let sc=0,lo=9;for(const a of g){let b=0;for(const x of a){const j=(' '+v.n).search(new RegExp('[^a-z0-9]'+x.replace(/[.]/g,'\\.')));if(j>=0)b=Math.max(b,j<60?5:j<200?3:1);if(v.ns.includes(x))b=Math.max(b,j>=0?7:4)}if(!b)return;sc+=b;lo=Math.min(lo,b)}
+  if(/^(demol|rimoz|raschia|spiccon|smont)/.test(v.n))sc+=dem?5:-4;if(bo.some(x=>x.test(v.ns)))sc+=6;const cn=IMPZD.cap[v.k];sc+=cn==='Edilizia'?3:cn==='Manodopera'?2:cn==='Restauro'?1:0;r.push([sc,i,lo])});
+ const h=r.filter(x=>x[2]>=3);return (h.length>4?h:r).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[1])}
+const zU=u=>u==='ora'?'all’ora':/^(m|m²|m³|kg|kW|cm|dm²|W)$/.test(u)?'al '+u:u;
+const zTit=t=>t.length<=230?t:t.slice(0,120).replace(/\s\S*$/,'')+' … '+t.slice(-95).replace(/^\S*\s/,'');
+function zList(){const B=C.box_(),o=B.querySelector('#pzOut');if(!o)return;if(!ZQ.trim()){o.innerHTML='<p class="sub">Scrivi cosa ti serve, oppure tocca un esempio qui sopra.</p>';return}
+ const r=zFind(ZQ);o.innerHTML=r.length?`<p class="sub" style="font-size:13px">${r.length} ${r.length===1?'voce trovata':'voci trovate'}. Tocca una voce per leggere cosa comprende.</p>`+r.slice(0,ZN).map(i=>{const v=Z[i];return `<details class="pr-c" data-z="${i}"><summary style="align-items:flex-start"><div style="flex:1;min-width:0"><small>${esc(IMPZD.cap[v.k])} · ${esc(v.s)}</small><span style="font-size:15px;line-height:1.35;overflow-wrap:anywhere">${esc(zTit(v.t))}</span></div><b style="font-size:16px;white-space:nowrap;text-align:right">€ ${e2(v.p)}<small>${esc(zU(v.u))}</small></b></summary><div class="pr-in"></div></details>`}).join('')+(r.length>ZN?'<button class="ip-go sec" id="pzMore" style="width:100%">Mostra altre voci</button>':''):'<p class="sub">Nessuna voce. Prova con una parola sola, per esempio “massetto” o “intonaco”'+(ZC>=0?', oppure tocca “Tutto”':'')+'.</p>'}
+function prezzario(){C.prog(0);
+ C.put(`<div class="ip-lab">Prezzi ufficiali</div><h1 class="ip-t">Prezzario Sardegna 2026</h1>
+ <p class="sub">I prezzi della Regione per i lavori pubblici. Comprendono spese generali e utile dell’impresa; l’IVA è esclusa.</p>
+ <div class="pr-up"><b>Come usarlo:</b> è un confronto, non il tuo prezzo. Leggi sempre cosa comprende la voce, poi guarda i prezzi di papà.</div>
+ <div id="pzBox"><p class="sub">Carico il prezzario…</p></div>`);
+ const B=C.box_();B._re=prezzario;B._id='pro:prezzario';B.oninput=null;B.onclick=null;
+ zLoad(()=>{if(C.box_()._id!=='pro:prezzario')return;const x=B.querySelector('#pzBox');if(!x)return;
+  x.innerHTML=`<input id="pzQ" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca una lavorazione" placeholder="es. massetto, intonaco esterno" value="${esc(ZQ)}" style="width:100%;box-sizing:border-box;min-height:50px;font:inherit;font-size:17px;padding:8px 14px;border:2px solid #e0a442;border-radius:14px;background:#fff;color:inherit">
+  <div>${['Intonaco','Massetto','Piastrelle','Tinteggiatura','Cartongesso','Guaina','Ponteggio','Demolizione pavimento','Operaio'].map(t=>`<button class="ks-chip" data-zq="${t}">${t}</button>`).join('')}</div>
+  <select id="pzC" aria-label="Capitolo" style="width:100%;min-height:46px;margin-top:10px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid #e5dfd6;border-radius:12px;background:#fff;color:inherit"><option value="-1">Tutto il prezzario</option>${IMPZD.cap.map((c,i)=>`<option value="${i}"${i===ZC?' selected':''}>${esc(c)}</option>`).join('')}</select>
+  <div id="pzOut" style="margin-top:10px"></div>
+  <p class="sub" style="font-size:12px">Fonte: Prezzario dei lavori pubblici 2026, Regione Autonoma della Sardegna (DGR 32/68 del 24/06/2026). Qui ci sono i capitoli utili a un’impresa edile, non tutto il prezzario.</p>`;zList();
+  let tm;B.oninput=e=>{const t=e.target;if(t.id==='pzQ'){clearTimeout(tm);tm=setTimeout(()=>{ZQ=t.value;ZN=30;zList()},180);return}
+   if(t.dataset.zn!=null){const v=Z[+t.dataset.zn],q=nIt(t.value),o=t.parentNode.querySelector('output');o.textContent=isFinite(q)&&q>0?`= € ${e2(q*v.p)} + IVA`:''}};
+  B.onchange=e=>{if(e.target.id==='pzC'){ZC=+e.target.value;ZN=30;zList()}};
+  B.onclick=e=>{const g=s=>e.target.closest(s);let t;
+   if(t=g('[data-zq]')){ZQ=t.dataset.zq;ZN=30;B.querySelector('#pzQ').value=ZQ;zList();return}
+   if(g('#pzMore')){ZN+=30;zList();return}
+   if(t=g('[data-zcopy]')){const v=Z[+t.dataset.zcopy],x='SAR26_'+v.c+' – '+v.t+' – € '+e2(v.p)+' / '+v.u;(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>C.toastI('Voce copiata'),()=>C.toastI('Copia non riuscita: tieni premuto sul testo'));return}
+   if(t=g('summary')){const d=t.parentNode,n=d.querySelector('.pr-in');if(d.dataset.z!=null&&!n.innerHTML){const v=Z[+d.dataset.z];n.innerHTML=`<p style="overflow-wrap:anywhere">${esc(v.t)}</p>${v.u==='%'||v.u==='%/m²'?'':`<div class="pr-calc">Quantità (${esc(v.u)}) <input inputmode="decimal" data-zn="${d.dataset.z}" placeholder="es. 40"> <output></output></div>`}<p class="sub" style="font-size:12px">Codice SAR26_${esc(v.c)}</p><button class="ks-chip" data-zcopy="${d.dataset.z}">Copia la voce</button>`}}}
+ },()=>{const x=B.querySelector('#pzBox');if(x)x.innerHTML='<p class="sub">Il prezzario non si è caricato. Controlla la connessione, torna indietro e riprova.</p>'})}
 
 /* ---------------- KIT SOPRALLUOGO ---------------- */
 const STR=[
